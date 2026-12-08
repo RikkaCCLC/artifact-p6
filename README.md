@@ -46,7 +46,8 @@ README.md
 
 ## Anonymous link
 
-Upload this package to an anonymous artifact service (e.g., anonymous.4open.science
-or an anonymized repository) and put the resulting URL in the paper's artifact
-statement. Do not include author names, institution names, or personal repository
-URLs in the upload.
+Review link: https://anonymous.4open.science/r/artifact-p6-D5AB/
+
+The mirror is generated from the artifact repository and is read-only for
+reviewers. Author names, institution names, and personal repository URLs are not
+included in this package.
