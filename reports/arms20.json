@@ -1,0 +1,234 @@
+{
+  "rows": [
+    [
+      "astropy__astropy-13033",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-13236",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-13398",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-13453",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-13977",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-14182",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-14365",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-14369",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-14508",
+      "unresolved",
+      "resolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-14598",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "astropy__astropy-14995",
+      "resolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "django__django-10554",
+      "error",
+      "error",
+      "empty",
+      "empty"
+    ],
+    [
+      "django__django-10880",
+      "resolved",
+      "resolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "django__django-10999",
+      "unresolved",
+      "error",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "django__django-11138",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "django__django-11141",
+      "unresolved",
+      "unresolved",
+      "unresolved",
+      "unresolved"
+    ],
+    [
+      "django__django-11206",
+      "resolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "django__django-11211",
+      "error",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "matplotlib__matplotlib-22871",
+      "unresolved",
+      "unresolved",
+      "empty",
+      "unresolved"
+    ],
+    [
+      "scikit-learn__scikit-learn-13124",
+      "error",
+      "error",
+      "empty",
+      "unresolved"
+    ]
+  ],
+  "status": {
+    "retry": {
+      "astropy__astropy-14995": "resolved",
+      "django__django-10880": "resolved",
+      "django__django-11206": "resolved",
+      "astropy__astropy-13033": "unresolved",
+      "astropy__astropy-13236": "unresolved",
+      "astropy__astropy-13398": "unresolved",
+      "astropy__astropy-13453": "unresolved",
+      "astropy__astropy-13977": "unresolved",
+      "astropy__astropy-14182": "unresolved",
+      "astropy__astropy-14365": "unresolved",
+      "astropy__astropy-14369": "unresolved",
+      "astropy__astropy-14508": "unresolved",
+      "astropy__astropy-14598": "unresolved",
+      "django__django-10999": "unresolved",
+      "django__django-11138": "unresolved",
+      "django__django-11141": "unresolved",
+      "matplotlib__matplotlib-22871": "unresolved",
+      "django__django-10554": "error",
+      "django__django-11211": "error",
+      "scikit-learn__scikit-learn-13124": "error"
+    },
+    "none": {
+      "astropy__astropy-14508": "resolved",
+      "django__django-10880": "resolved",
+      "astropy__astropy-13033": "unresolved",
+      "astropy__astropy-13236": "unresolved",
+      "astropy__astropy-13398": "unresolved",
+      "astropy__astropy-13453": "unresolved",
+      "astropy__astropy-13977": "unresolved",
+      "astropy__astropy-14182": "unresolved",
+      "astropy__astropy-14365": "unresolved",
+      "astropy__astropy-14369": "unresolved",
+      "astropy__astropy-14598": "unresolved",
+      "astropy__astropy-14995": "unresolved",
+      "django__django-11138": "unresolved",
+      "django__django-11141": "unresolved",
+      "django__django-11206": "unresolved",
+      "django__django-11211": "unresolved",
+      "matplotlib__matplotlib-22871": "unresolved",
+      "django__django-10554": "error",
+      "django__django-10999": "error",
+      "scikit-learn__scikit-learn-13124": "error"
+    },
+    "rollback": {
+      "astropy__astropy-13033": "empty",
+      "astropy__astropy-13236": "empty",
+      "astropy__astropy-13398": "empty",
+      "astropy__astropy-13453": "empty",
+      "astropy__astropy-13977": "empty",
+      "astropy__astropy-14182": "empty",
+      "astropy__astropy-14365": "empty",
+      "astropy__astropy-14369": "empty",
+      "astropy__astropy-14508": "empty",
+      "astropy__astropy-14598": "empty",
+      "astropy__astropy-14995": "empty",
+      "django__django-10554": "empty",
+      "django__django-10880": "empty",
+      "django__django-10999": "empty",
+      "django__django-11138": "empty",
+      "django__django-11206": "empty",
+      "django__django-11211": "empty",
+      "matplotlib__matplotlib-22871": "empty",
+      "scikit-learn__scikit-learn-13124": "empty",
+      "django__django-11141": "unresolved"
+    },
+    "rewrite": {
+      "django__django-10554": "empty",
+      "astropy__astropy-13033": "unresolved",
+      "astropy__astropy-13236": "unresolved",
+      "astropy__astropy-13398": "unresolved",
+      "astropy__astropy-13453": "unresolved",
+      "astropy__astropy-13977": "unresolved",
+      "astropy__astropy-14182": "unresolved",
+      "astropy__astropy-14365": "unresolved",
+      "astropy__astropy-14369": "unresolved",
+      "astropy__astropy-14508": "unresolved",
+      "astropy__astropy-14598": "unresolved",
+      "astropy__astropy-14995": "unresolved",
+      "django__django-10880": "unresolved",
+      "django__django-10999": "unresolved",
+      "django__django-11138": "unresolved",
+      "django__django-11141": "unresolved",
+      "django__django-11206": "unresolved",
+      "django__django-11211": "unresolved",
+      "matplotlib__matplotlib-22871": "unresolved",
+      "scikit-learn__scikit-learn-13124": "unresolved"
+    }
+  }
+}

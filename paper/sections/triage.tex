@@ -1,0 +1,93 @@
+\section{Why Triage Is Hard}
+
+The previous sections show that budget and arm matter. A natural next step is to
+predict, before spending the budget, which failures are worth rescuing and which
+arm to use. This section tests the obvious candidates: repository/task family,
+simple trajectory features, and developer judgment. None of them provides a
+usable triage signal.
+
+\subsection{Repository and simple features}
+
+Repository is a strong descriptive grouping in our data. scikit-learn failures are
+recoverable in 5 of 6 cases; matplotlib failures are recoverable in 0 of 8;
+django is 8 of 23; astropy is 2 of 11. This is a larger spread than any
+trajectory feature we measured, and it is consistent with the intuition that task
+family and repository conventions affect recoverability.
+
+It is not, however, a triage rule. The cells are small (6--23 states), the
+repositories differ in task difficulty and test structure, and the grouping is
+observed after the fact. A rule such as "prioritize scikit-learn" would be fitted
+to six cases and would not transfer to another benchmark. Repository is a
+confounder to control for, not a deployable decision rule.
+
+Table~\ref{tab:triage} reports the trajectory features. History length, failed-patch size,
+number of files touched, FAIL\_TO\_PASS count, problem-statement length, and simple
+counts of test/edit/read mentions all have AUCs between 0.31 and 0.50. None is
+close to a useful classifier. The best single threshold rule in our earlier
+exploration reached a leave-one-out F1 of about 0.60, but with precision around
+0.50---i.e., it rescued many failures and also many non-recoverable ones. We do not
+report it as a triage rule.
+
+The feature results are not surprising in hindsight. The features describe the
+shape of the failed attempt (how long the history is, how large the patch is), not
+the remaining opportunity (how much budget is left, how close the agent is to a
+passing test). The budget experiment in Section~4 shows that the latter is the stronger
+variable. A triage model built on the former is measuring the wrong state.
+
+\subsection{The human study}
+
+We asked 15 anonymous participants to judge 30 balanced cases: 15 states that at
+least one arm resolves and 15 that no arm resolves. Each participant saw the
+repository, issue text, failed patch, and changed files, and answered five
+questions (rescue, first arm, probability, minimum steps, confidence). The
+labels were hidden; cases were shuffled.
+
+The aggregate result is in Table~\ref{tab:triage}. The probability judgment has AUC 0.589
+(95\% CI [0.571, 0.612] by participant-clustered bootstrap), which is better than
+chance but far from a usable decision aid. Rescue accuracy is 0.529. The
+precision/recall split is more informative: recall is 0.978 and precision is
+0.515. Participants almost always say "rescue"; they catch nearly all recoverable
+cases but also label many non-recoverable cases as worth rescuing. The F1 of 0.675
+is a consequence of that optimistic threshold, not evidence of good triage.
+
+Arm choice is worse. First-arm correctness is 0.262 (95\% CI [0.233, 0.289]):
+given five options, participants pick an arm that actually resolves the case about
+a quarter of the time. This is only slightly above the 20\% chance of picking one
+of five arms at random, and it is lower than the 29.2\% resolved rate of the best
+single arm on Flash. Confidence is 3.58/5 on average, i.e., participants are not
+flagging their own uncertainty.
+
+Participants are consistent with each other: pairwise agreement on the rescue
+decision is 0.931. But the agreement is on an optimistic threshold, not on the
+truth. This is the pattern one would expect from a plausible-but-unvalidated
+heuristic: everyone applies the same "try to save it" prior, and the prior is
+wrong for about half of the balanced set.
+
+\subsection{What this means}
+
+The negative result is not "developers are bad at their jobs." The task is
+genuinely hard: the same failure state can be resolved by one arm and not another,
+and the best arm changes with the model. A developer looking at a failed patch
+cannot see the model's future sampling trajectory or the harness's test selection.
+The result is that neither a simple feature nor a human prior can substitute for
+running the arm and checking the outcome.
+
+This is why the paper's actionable variables are budget and arm, not a triage
+classifier. If a reliable triage signal existed, we would use it; our data say the
+obvious signals do not. The practical implication is to calibrate the arm on a
+small harness-verified set, then spend budget on that arm, rather than to rank
+failure categories or trust a first judgment.
+
+\subsection{Limitations of the human study}
+
+The study uses a balanced 30-case set, so accuracy is not an estimate of the base
+rate of recoverable failures in the wild. The 15 participants are a convenience
+sample; we did not collect demographics or years of experience, so we cannot
+stratify by expertise. The cases are drawn from the same 48-state benchmark and
+inherit its repository skew. The questionnaire is a first measurement, not a
+definitive study of developer decision-making; a larger, stratified study is
+future work.
+
+\begin{quote}
+Table~\ref{tab:triage} near here.
+\end{quote}

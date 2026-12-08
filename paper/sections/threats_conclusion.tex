@@ -1,0 +1,114 @@
+\section{Threats to Validity}
+
+\subsection{Construct validity}
+
+The unit of analysis is a failure state from one scaffold (SWE-agent) and one
+trajectory model (DeepSeek-chat). A failure produced by a different scaffold, a
+different history, or a different failure point may respond differently to the
+five arms. The budget manipulation changes the maximum number of continuation
+steps; it does not change the failure point or the task. We therefore interpret
+the dose-response as the effect of additional continuation room, not as the
+effect of failing earlier or later. The manipulation also increases token and
+test-execution cost; we do not hold tokens equal across step caps.
+
+The outcome is the SWE-bench harness decision, which is the right construct for
+"is the issue fixed?" but not the same as "is the patch good engineering?" A
+patch can pass the target tests and still be brittle; a patch can be reasonable
+and fail a hidden test. We use the harness because it is the standard outcome in
+this literature and because it lets us compare arms on the same states; we do not
+claim that resolved is the same as maintainable.
+
+Empty patches are treated as arm failures, not missing data. This matters most
+for rollback, where 42/48 Flash and 41/48 GLM runs produce no edit. Reporting a
+conditional resolve rate among non-empty patches would make rollback look strong
+(4/6 and 5/7), but the empty patch is the dominant behavior of the arm. We report
+raw $\delta$ and only use conditional $\delta$ as a diagnostic.
+
+\subsection{Internal validity}
+
+Runs are stochastic and we use one run per (state, arm, model) for the main
+matrix. The budget curve uses one run per step cap. The 20-state pilot produced
+a different arm ordering from the full 48 states (retry ahead of no-treatment in
+the pilot; no-treatment ahead in the full set), which is a direct warning that
+small failure sets can reverse rankings. We report the reversal rather than
+selecting the flattering subset. Confidence intervals for the arm rates would be
+wide with one run per cell; the paper therefore emphasizes effect sizes and
+paired patterns rather than significance tests.
+
+The harness itself can fail or produce ambiguous results. We record empty and
+error separately; the main tables include both, and we do not silently drop them.
+The harness version and image tags are reported in Section~3 and the artifact.
+
+A prompt-level artifact is possible. No-treatment and retry share the same state
+and history but differ in the injected prompt; no-treatment's advantage may partly
+reflect the retry prompt inducing premature edits or repeated submissions rather
+than a property of retrying. We therefore report the arm ordering as an empirical
+result of this protocol, not as a mechanistic claim about retry in general.
+
+Tool-switch is one operationalization: replacing \texttt{edit\_replace} with
+\texttt{edit\_anthropic} inside the same scaffold. It is not a survey of all tool
+interfaces, and its advantage on Flash should not be read as "any tool switch
+helps." A second edit interface is a natural robustness check.
+
+\subsection{External validity}
+
+The 48 states are not a random sample of all coding-agent failures. They come
+from P3 SWE-bench Verified trajectories, are filtered to non-empty patches that
+do not touch the dataset test files, and are confirmed unresolved by the harness.
+Django contributes 23 of 48 states, and astropy 11; the repository mix is skewed.
+The two evaluation models are DeepSeek-V4.1-Flash and GLM-4.6; a third model may
+produce a different arm ranking. The benchmark is designed for paired measurement,
+not for estimating population recovery rates.
+
+\subsection{Statistical conclusion validity}
+
+The sample is small: 48 states, 15 human participants, one run per cell. We use
+descriptive rates and clustered bootstrap intervals where appropriate, but we do
+not run a multiplicity correction across arms. The human study uses a balanced
+30-case set, so accuracy is not a base-rate estimate; the AUC and arm-correctness
+numbers describe discrimination on that balanced set. A larger, pre-registered
+study is future work.
+
+\subsection{Human study}
+
+Participants are a convenience sample of 15 anonymous participants from backend,
+ML, test/DevOps, and research roles; 11 have more than three years of programming
+experience and 12 use an AI coding tool at least weekly. We did not collect
+gender, age, or employer, so the sample is not representative and we cannot
+stratify on those attributes. The questionnaire is a first measurement of
+post-failure judgment, not a definitive study of developer decision-making. The
+cases inherit the repository skew and the single-scaffold limitation. The study
+was administered anonymously on 2026-12-05; the artifact records the questionnaire,
+response template, anonymized responses, and analysis script.
+
+\subsection{Cost}
+
+Token counts are measured, but the yuan figures are approximate: prices differ
+between providers and change over time, and we did not reconcile every run with
+an invoice. The cost unit (one 10-step arm over 48 states) is a modeling choice;
+a deployment with a different failure mix or a different provider price can shift
+the absolute numbers. The ordering---best single arm > sequential escalation > all
+arms---is robust in our data, but the exact cost per recovery is not.
+
+\section{Conclusion}
+
+Failed coding agents are usually treated as instances of a failure category, and
+the default response is often to retry. Our measurements suggest a different
+picture. On the same 48 harness-confirmed failure states, the retry budget alone
+moves the resolved rate from 4.2\% to 83.3\%. The best intervention arm changes with
+the model: tool-switch on Flash, no-treatment on GLM. Retry is never the best arm.
+The five-arm union is only a few recoveries above the best single arm, at roughly
+five times the cost.
+
+The negative triage result is equally important. Repository grouping and simple
+trajectory features are weak; 15 participants, while consistent, over-rescue and
+choose the correct arm about a quarter of the time. The actionable variables are
+budget and arm, and the reliable signal is a harness-calibrated measurement on a
+small set of failures---not a category label or a first judgment.
+
+We hope the benchmark and protocol are useful beyond this paper: they make the
+post-failure decision measurable, and they show why evaluation should report
+budget-conditioned, per-arm, per-model outcomes. Future work should add more
+models and scaffolds, test saturation beyond 40 steps, and study whether a richer
+state representation---goal progress, defect locality, test-progress---can support a
+triage signal that the simple features and human judgment do not.

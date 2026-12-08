@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrrr}
+\toprule
+Repository & Included & Candidates & Excluded & Median patch (B) \\
+\midrule
+astropy & 11 & 22 & 11 & 2320 \\
+django & 23 & 36 & 13 & 777 \\
+matplotlib & 8 & 11 & 3 & 759 \\
+scikit-learn & 6 & 11 & 5 & 1178 \\
+Total & 48 & 80 & 32 & 1157 \\
+\bottomrule
+\end{tabular}}
+\caption{Failure-state benchmark composition. Candidates are harness-checked P3 failed patches; excluded candidates were actually resolved by the harness and are not failures. Patch size is the failed patch at the failure point.}
+\label{tab:benchmark}
+\end{table}

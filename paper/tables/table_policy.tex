@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrr}
+\toprule
+Model & Policy & Resolved & Cost units & Resolved/unit \\
+\midrule
+Flash & Tool-switch (single) & 14 & 48 & 0.292 \\
+Flash & No-treatment (single) & 12 & 48 & 0.250 \\
+Flash & Retry 20 steps & 24 & 96 & 0.250 \\
+Flash & Retry 40 steps & 40 & 192 & 0.208 \\
+Flash & Retry 60 steps & 44 & 288 & 0.153 \\
+Flash & All five 10-step arms & 19 & 240 & 0.079 \\
+GLM & No-treatment (single) & 10 & 48 & 0.208 \\
+GLM & Tool-switch (single) & 6 & 48 & 0.125 \\
+GLM & Retry (single) & 5 & 48 & 0.104 \\
+GLM & All five 10-step arms & 13 & 240 & 0.054 \\
+\bottomrule
+\end{tabular}
+\caption{Cost-aware allocation. One cost unit is one 10-step continuation on one failure state; a full 48-state arm costs 48 units; 20/40/60-step retry costs 96/192/288. Raw resolved counts; empty patches remain failures.}
+\label{tab:policy}
+\end{table*}

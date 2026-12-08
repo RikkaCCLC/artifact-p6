@@ -1,0 +1,171 @@
+\section{The Budget Is the State}
+
+We first ask whether recoverability changes when we hold the failure state and the
+intervention arm fixed, and vary only the \textbf{remaining continuation budget}. We take
+the same 48 harness-confirmed failure states and run retry with a cap of 5, 10, 20,
+and 40 steps. Every run starts from the same failed patch and test patch, and the
+final outcome is decided by the SWE-bench harness, not by an in-container test.
+
+\subsection{A monotone dose-response}
+
+Figure 2 shows the result. With 5 steps, only 2 of 48 failures are resolved (4.2\%).
+With 10 steps, 10 are resolved (20.8\%); with 20 steps, 24 (50.0\%); with 40 steps,
+40 (83.3\%); with 60 steps, 44 (91.7\%). The curve is monotone and is close to
+saturation at 60 steps.
+
+The absolute gains are large: +8 resolved from 5 to 10 steps, +14 from 10 to 20,
++16 from 20 to 40, and +4 from 40 to 60. In per-step terms the marginal return is
+declining---about 1.6 resolved per 5 steps from 5 to 10, 1.4 from 10 to 20, 0.8
+from 20 to 40, and 0.33 from 40 to 60. The 60-step run leaves only 2 failures
+unresolved (\texttt{astropy-13398}, \texttt{django-11734}) and 2 with empty patches
+(\texttt{matplotlib-20488}, \texttt{matplotlib-20826}); these are not cases where
+more budget was unavailable, but cases where the agent either did not produce a
+patch or produced one that the harness rejects.
+
+\subsection{Instance-level transitions}
+
+The aggregate curve is not driven by a few easy instances. Comparing the 10- and
+20-step runs, 15 failure states move from unresolved to resolved, while only one
+(\texttt{astropy-14995}) moves in the opposite direction. The new recoveries span all four
+repositories, including cases that were unresolved under every 10-step arm. This
+is consistent with the interpretation that the same failure state can be rescued
+when the agent is allowed to continue, rather than that the 20-step run simply
+sampled easier instances.
+
+At the same time, budget is not a universal fix. The 60-step run still has
+\texttt{astropy-13398} and \texttt{django-11734} unresolved, and
+\texttt{matplotlib-20488} / \texttt{matplotlib-20826} empty. These are the cases
+where additional steps did not translate into a valid patch. We therefore treat
+remaining budget as a strong state variable, not as a sufficient one: it changes
+the probability of recovery, but it does not override model capability or the
+arm's mechanism.
+
+\subsection{Why this matters for the paper's claim}
+
+The dose-response is the cleanest evidence against a category-only account. The
+failure states do not change their failure category when we change the budget;
+what changes is how much room the agent has to act on the same state. An account
+that ranks failure categories by recovery rate without conditioning on the
+remaining budget will therefore mix states with very different recovery
+probabilities. In our data, the same 48 states move from 4.2\% to 91.7\% resolved
+without any relabeling of failure type.
+
+The result also constrains the practical recommendation. "Retry more" is not a
+useless slogan: it is the largest single lever we observe. But the marginal
+return declines, the cost grows roughly linearly with tokens, and 60 steps still
+does not solve every case. Budget should be treated as a \textbf{resource to allocate},
+not as a default that is either on or off.
+
+\begin{quote}
+Figure 2 near here. Caption: same 48 failure states, retry budget 5/10/20/40/60;
+resolved 2/10/24/40/44.
+\end{quote}
+
+\section{Five Arms, Two Models}
+
+The budget experiment fixes the arm to retry. The second question is whether the
+arm itself matters, and whether the answer is stable across models. We run five
+arms on the same 48 states: retry, no-treatment, rollback, context rewrite, and
+tool-switch. Each arm is a live continuation; no arm replays a logged trajectory.
+We run the full matrix on DeepSeek-V4.1-Flash and on GLM-4.6.
+
+\subsection{Flash}
+
+Table~\ref{tab:flash} reports the Flash matrix. Tool-switch is the best arm with 14 resolved
+(29.2\%), followed by no-treatment with 12 (25.0\%) and retry with 10 (20.8\%).
+The Wilson 95\% CIs are wide (tool-switch 18.2--43.2\%, no-treatment 14.9--38.8\%,
+retry 11.7--34.3\%), so we read the ordering as descriptive rather than as a
+significant difference between adjacent arms.
+Rollback (4, 8.3\%) and context rewrite (1, 2.1\%) are far behind. The five-arm
+union is 19/48 (39.6\%).
+
+A second edit interface (\texttt{edit\_rewrite}) resolves 11/48 on Flash (22.9\%),
+still above retry but below \texttt{edit\_anthropic}. On GLM it resolves 0/48.
+Tool-switch is therefore an operationalization, not a universal lever: the gain
+depends on both the model and the specific interface.
+
+The ordering is not the one a practitioner would assume. Retry---the default in
+most agent loops---is not the best arm, and it is not even the second-best. The
+no-treatment arm, which only appends \texttt{Continue.} and injects no intervention,
+beats retry. Tool-switch, which changes the edit interface rather than the
+sampling temperature or the history, is the strongest arm in this model.
+
+\subsection{GLM-4.6}
+
+Table~\ref{tab:glm} reports the same matrix for GLM-4.6. The ranking changes: no-treatment is
+best with 10 resolved (20.8\%), followed by tool-switch with 6 (12.5\%), retry and
+rollback with 5 each (10.4\%), and rewrite with 3 (6.3\%). The five-arm union is
+13/48 (27.1\%). Wilson 95\% CIs are again wide: no-treatment 11.7--34.3\%,
+tool-switch 5.9--24.7\%, retry/rollback 4.5--22.2\%, and rewrite 2.1--16.8\%.
+
+Two things are stable across models. First, retry is never the best arm. Second,
+rollback and rewrite are consistently weak: rollback resolves 4/48 on Flash and
+5/48 on GLM, while rewrite resolves 1/48 and 3/48. What changes is which arm is
+best: tool-switch for Flash, no-treatment for GLM.
+
+\subsection{No universal best arm}
+
+The model-dependent ranking is the main result of this section. A paper that
+reports a single "best intervention" without naming the model would be
+overfitting to one stack. In our data, the same arm that is best on Flash
+(tool-switch) is second on GLM, and the arm that is best on GLM (no-treatment) is
+second on Flash. The safe statement is: **the arm ranking is an interaction
+between model and failure state, not a property of the arm alone.**
+
+This is also visible within a single model. Figure 1 shows six failure states
+across the five Flash arms. \texttt{astropy-13236} is resolved only by tool-switch;
+\texttt{astropy-14508} only by no-treatment; \texttt{astropy-14995} only by retry; and
+\texttt{django-11451} is resolved by all five. The union is larger than any single arm
+precisely because these cases are complementary, but the complementarity is
+sparse: tool-switch contributes 4 unique recoveries on Flash, no-treatment 3,
+and retry 1; rollback and rewrite contribute none. On GLM, no-treatment
+contributes 4 unique recoveries, rewrite 1, and tool-switch 1; retry and rollback
+contribute none.
+
+\subsection{Why the weak arms fail}
+
+The weak arms do not fail for the same reason, and conflating them would mislead
+the cost analysis. Rollback produces empty patches on 42/48 Flash runs and 41/48
+GLM runs: after resetting to the base commit, the agent usually inspects the
+repository and stops without editing. The conditional resolve rate among the few
+non-empty rollback patches is high (4/6 on Flash, 5/7 on GLM), but that is a
+selection effect, not evidence that rollback is a good arm; the empty patch is
+the arm's dominant failure mode.
+
+Context rewrite behaves differently. It produces non-empty patches in most runs
+(44/48 Flash, 45/48 GLM), but almost none of them pass the harness (1 and 3
+resolved, respectively). The model edits, but the edits are wrong. Rewrite is
+therefore not "too little editing"; it is "editing in the wrong direction" after
+the history is compressed. Tool-switch sits between these extremes: it changes
+the edit interface and produces both more non-empty patches and more resolved
+patches than retry on Flash, while on GLM it is weaker than no-treatment.
+
+\subsection{Union, complementarity, and cost}
+
+The five-arm union is 19/48 on Flash and 13/48 on GLM. Relative to the best
+single arm, the union adds 5 recoveries on Flash (14 $\rightarrow$ 19) and 3 on GLM
+(10 $\rightarrow$ 13), at roughly five times the arm cost. This is the empirical basis for
+the policy analysis in Section~7: running all arms is not automatically the right use
+of budget. The best single arm already captures most of the recoverable set; the
+remaining unique recoveries are few and unevenly distributed.
+
+A third model family, Qwen3.5-35B (local, FP8), resolves 0/48 under the same
+10-step retry protocol. We treat it as a capability floor rather than as evidence
+about arm ranking; it shows that the matrix does not transfer to a much weaker
+model, but it cannot distinguish arms that all score zero.
+
+\begin{quote}
+Table~\ref{tab:flash} and Table~\ref{tab:glm} near here. Figure 1 near the discussion of instance-level
+complementarity.
+\end{quote}
+
+\subsection{A note on the 20-instance pilot}
+
+An earlier 20-state subset produced the opposite ordering: retry 3/17 (17.6\%)
+versus no-treatment 2/17 (11.8\%). On the full 48 states, no-treatment is ahead
+(12/48 vs 10/48). We report this reversal rather than hiding it: it shows that
+arm rankings estimated on small failure sets are unstable, and that the
+"retry is best" conclusion is partly an artifact of which failures are in the
+sample. The full 48-state matrix is the primary result; the 20-state pilot is
+kept as a cautionary robustness check.
+

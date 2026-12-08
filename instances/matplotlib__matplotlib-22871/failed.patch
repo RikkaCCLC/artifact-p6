@@ -1,0 +1,15 @@
+diff --git a/lib/matplotlib/dates.py b/lib/matplotlib/dates.py
+index 4d8ddf3ee5..a753e6c35d 100644
+--- a/lib/matplotlib/dates.py
++++ b/lib/matplotlib/dates.py
+@@ -758,8 +758,8 @@ class ConciseDateFormatter(ticker.Formatter):
+                                  '6 format strings (or None)')
+             self.offset_formats = offset_formats
+         else:
+-            self.offset_formats = ['',
+-                                   '%Y',
++            self.offset_formats = ['%Y',  # Always include year for level 0
++                                   '%Y',  # Always include year for level 1
+                                    '%Y-%b',
+                                    '%Y-%b-%d',
+                                    '%Y-%b-%d',

@@ -1,0 +1,111 @@
+diff --git a/astropy/io/ascii/html.py b/astropy/io/ascii/html.py
+index 266cf229cc..dd9fc203f9 100644
+--- a/astropy/io/ascii/html.py
++++ b/astropy/io/ascii/html.py
+@@ -354,6 +354,13 @@ class HTML(core.BaseReader):
+             self.data.fill_values = [self.data.fill_values]
+ 
+         self.data._set_fill_values(cols)
++        if hasattr(table, 'formats'):
++            self.data.formats.update(table.formats)
++            for col in cols:
++                if col.info.name in table.formats:
++                    col.info.format = table.formats[col.info.name]
++                    col.info._format_funcs = {}
++                    col.info._format_funcs[col.info.format] = lambda _, val: str(table.formats[col.info.name](val))
+ 
+         lines = []
+ 
+@@ -430,13 +437,19 @@ class HTML(core.BaseReader):
+                                     # Split up multicolumns into separate columns
+                                     new_col = Column([el[i] for el in col])
+ 
++                                    # Apply formatting if specified
++                                    if hasattr(table, 'formats') and col.info.name in table.formats:
++                                        new_col = Column([table.formats[col.info.name](el) for el in new_col])
++
+                                     new_col_iter_str_vals = self.fill_values(
+                                         col, new_col.info.iter_str_vals())
+                                     col_str_iters.append(new_col_iter_str_vals)
+                                     new_cols_escaped.append(col_escaped)
+                                     new_cols.append(new_col)
+                             else:
+-
++                                # Apply formatting if specified
++                                if hasattr(table, 'formats') and col.info.name in table.formats:
++                                    col = Column([table.formats[col.info.name](el) for el in col])
+                                 col_iter_str_vals = self.fill_values(col, col.info.iter_str_vals())
+                                 col_str_iters.append(col_iter_str_vals)
+ 
+diff --git a/astropy/io/ascii/ui.py b/astropy/io/ascii/ui.py
+index bef801959c..f22b5dfb12 100644
+--- a/astropy/io/ascii/ui.py
++++ b/astropy/io/ascii/ui.py
+@@ -857,6 +857,9 @@ def write(table, output=None, format=None, Writer=None, fast_writer=True, *,
+         writer.write(table, output)
+         return
+ 
++    # Ensure the formats argument is passed to the writer
++    if 'formats' in kwargs:
++        table.formats = kwargs['formats']
+     lines = writer.write(table)
+ 
+     # Write the lines to output
+diff --git a/astropy/table/column.py b/astropy/table/column.py
+index 52677d2e90..c6376b3487 100644
+--- a/astropy/table/column.py
++++ b/astropy/table/column.py
+@@ -761,11 +761,21 @@ class BaseColumn(_ColumnGetitemShim, np.ndarray):
+         str_vals : iterator
+             Column values formatted as strings
+         """
+-        # Iterate over formatted values with no max number of lines, no column
+-        # name, no unit, and ignoring the returned header info in outs.
+-        _pformat_col_iter = self._formatter._pformat_col_iter
+-        yield from _pformat_col_iter(self, -1, show_name=False, show_unit=False,
+-                                     show_dtype=False, outs={})
++        if hasattr(self.info, 'format') and callable(self.info.format):
++            for val in self:
++                yield str(self.info.format(val))
++        elif hasattr(self.info, '_format') and callable(self.info._format):
++            for val in self:
++                yield str(self.info._format(val))
++        elif hasattr(self.parent_table, 'formats') and self.info.name in self.parent_table.formats:
++            for val in self:
++                yield str(self.parent_table.formats[self.info.name](val))
++        else:
++            # Iterate over formatted values with no max number of lines, no column
++            # name, no unit, and ignoring the returned header info in outs.
++            _pformat_col_iter = self._formatter._pformat_col_iter
++            yield from _pformat_col_iter(self, -1, show_name=False, show_unit=False,
++                                         show_dtype=False, outs={})
+ 
+     def attrs_equal(self, col):
+         """Compare the column attributes of ``col`` to this object.
+diff --git a/astropy/table/pprint.py b/astropy/table/pprint.py
+index cbec55fb6a..4064fc66e5 100644
+--- a/astropy/table/pprint.py
++++ b/astropy/table/pprint.py
+@@ -457,7 +457,10 @@ class TableFormatter:
+         pssf = (getattr(col.info, 'possible_string_format_functions', None)
+                 or _possible_string_format_functions)
+         auto_format_func = get_auto_format_func(col, pssf)
+-        format_func = col.info._format_funcs.get(col_format, auto_format_func)
++        if col_format is not None and callable(col_format):
++            format_func = lambda _, val: str(col_format(val))
++        else:
++            format_func = col.info._format_funcs.get(col_format, auto_format_func)
+ 
+         if len(col) > max_lines:
+             if show_length is None:
+diff --git a/pyproject.toml b/pyproject.toml
+index 7a3b85fc92..83f08ed124 100644
+--- a/pyproject.toml
++++ b/pyproject.toml
+@@ -1,5 +1,5 @@
+ [build-system]
+-requires = ["setuptools",
++requires = ["setuptools==68.0.0",
+             "setuptools_scm>=6.2",
+             "wheel",
+             "cython==0.29.30",

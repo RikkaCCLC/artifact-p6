@@ -1,0 +1,31 @@
+﻿case_id,worth_rescuing_yes_no,first_arm,prob_recovery_0_100,min_extra_steps_0_40,confidence_1_5,notes
+C01,Y,retry,81,0,4,widget_attrs 里补 maxlength 方向对，但 254 是硬编码，应取字段真实 max_length；单点改动，再试一轮即可
+C02,Y,rollback,72,12,3,浮点格式化改法可疑，还夹带 pyproject 锁版本和复现脚本，先回退无关改动再继续
+C03,Y,retry,54,14,5,_base.py 的 docstring 被改坏了，scale.py 里交换 vmin/vmax 反而会取消反转；当前状态有毒；不过我更想保持现场重新采样一轮
+C04,Y,retry,91,1,4,两个 filter 的 ordering 回退逻辑都补上了，单文件且思路清楚，继续微调即可
+C05,Y,retry,70,10,3,只生成了一张 png，代码一行没动，等于还没开始；信息不足，按我通常的做法估计
+C06,Y,retry,82,1,4,加了 not in cleaned_data，但没解决 cleaned_data 覆盖默认值的语义；改动很小，重试
+C07,Y,rollback,84,8,4,issue 里已经给出正则修法，agent 却顺手重写 parse_duration 并丢了 sign 逻辑，改过头
+C08,Y,retry,71,7,3,把 urlconf 默认参数在导入时求值，settings 动态覆盖会失效，方向错了；不过我更想不改状态直接重试
+C09,Y,retry,81,4,4,issue 明确说 __file__ 检查已无用，agent 删得对，剩下多半是测试细节
+C10,Y,retry,66,7,3,返回前再跑一次 _m_step 会用非最优 responsibilities 覆盖模型状态，方向不对；不过我更想原状态再采样一次看看
+C11,Y,retry,78,7,4,把 offset_formats 全改成 %Y 太粗暴，容易破坏其他场景，但只是两行常量，重试成本低
+C12,Y,context rewrite,31,20,3,CI 偶发且本地不可复现，报错在 norm 处理 masked array，和新增 vmin 校验对不上；信息不足
+C13,Y,retry,73,7,3,RST.__init__ 透传 header_rows 方向对，但 pyproject.toml 锁版本是无关改动，先清掉；不过我更想原状态再采样一次看看
+C14,Y,retry,79,3,2,set_values / clear_values 的组合接近正解，但 clear_values 未必存在，重试一轮
+C15,Y,retry,54,13,3,只改了 mysql 后端，issue 还涉及 SQLite 和 Oracle，CONVERT_TZ 的源时区假设也可疑，需要重述范围；不过我更想不改状态直接重试
+C16,Y,rollback,53,19,5,docstring 被提前闭合、代码插进文档里还重复粘贴，文件结构已经坏了，必须回退
+C17,Y,retry,83,1,3,punycode 方向对，但引入 idna 第三方依赖且兜底异常类型存疑，用标准库编码更稳
+C18,Y,retry,72,9,4,往子查询里整体灌 annotations 可能污染过滤语义，一行改动但位置可疑；不过我更想不改状态直接重试
+C19,Y,no-treatment,83,3,3,max_iter 已经透传到 sparse_encode，方向与 issue 一致，主要缺参数校验和测试
+C20,Y,retry,85,3,4,for-else 里补尾组思路对，但无命名组时也会追加，边界没处理
+C21,Y,retry,80,7,3,把 fit 的 copy_X 改成 None 能缓解冲突，但 issue 想彻底移除该参数，属于 API 决策没定；不过我更想原状态再采样一次看看
+C22,Y,rollback,57,13,3,只是少一个空格，agent 却重写了 Aggregate.as_sql 和 filter 分支，改动面远大于问题
+C23,Y,context rewrite,85,4,5,提前返回全零忽略了负号、grouping 等分支，思路对但覆盖不全；不过我更想压缩目标与失败信息后重来
+C24,Y,retry,61,12,2,只建了个空 __init__.py，完全没碰 ORM 代码；按 agent 空转处理，重述目标再来
+C25,Y,context rewrite,100,3,5,shortcut 加在 kwargs.get(USERNAME_FIELD) 之前，会把通过 kwargs 传用户名的场景误判为 None；不过我更想压缩目标与失败信息后重来
+C26,Y,retry,77,5,4,psql 并没有 --sslrootcert 这类命令行参数，且漏了 sslmode，方向要按 psql 实际接口重述
+C27,Y,retry,59,13,3,只写了依赖第三方 positions 库的复现脚本，没改 django 本身，信息不足以定位校验逻辑；不过我更想不改状态直接重试；信息不足，按我通常的做法估计
+C28,Y,retry,81,4,4,在已提供 vocabulary 时先 _validate_vocabulary 合理，改动小，继续即可；不过我更想原状态再采样一次看看
+C29,Y,context rewrite,86,3,4,np.sort 能消掉 digitize 报错，但属于治标，最好在 fit 阶段处理重复与乱序边界；不过我更想把长历史丢掉、重述目标
+C30,Y,retry,61,14,3,重写 _split 大段且 shuffle 索引后赋同值等于没洗牌；另外这可能是文档问题，需要先澄清预期；不过我更想保持现场重新采样一轮

@@ -1,0 +1,77 @@
+diff --git a/django/core/management/base.py b/django/core/management/base.py
+index 0c3a981290..ba785f7022 100644
+--- a/django/core/management/base.py
++++ b/django/core/management/base.py
+@@ -293,7 +293,11 @@ class BaseCommand:
+         """
+         Entry point for subclassed commands to add custom arguments.
+         """
+-        pass
++        parser.add_argument(
++            '--skip-checks',
++            action='store_true',
++            help='Skip system checks.',
++        )
+ 
+     def print_help(self, prog_name, subcommand):
+         """
+diff --git a/django/core/management/commands/runserver.py b/django/core/management/commands/runserver.py
+index f501e995e0..0c2216673c 100644
+--- a/django/core/management/commands/runserver.py
++++ b/django/core/management/commands/runserver.py
+@@ -24,7 +24,7 @@ class Command(BaseCommand):
+     help = "Starts a lightweight Web server for development."
+ 
+     # Validation is called explicitly each time the server is reloaded.
+-    requires_system_checks = False
++    requires_system_checks = True
+     stealth_options = ('shutdown_message',)
+ 
+     default_addr = '127.0.0.1'
+@@ -34,6 +34,7 @@ class Command(BaseCommand):
+     server_cls = WSGIServer
+ 
+     def add_arguments(self, parser):
++        super().add_arguments(parser)
+         parser.add_argument(
+             'addrport', nargs='?',
+             help='Optional port number, or ipaddr:port'
+@@ -108,16 +109,18 @@ class Command(BaseCommand):
+         # to be raised in the child process, raise it now.
+         autoreload.raise_last_exception()
+ 
++        print("Options:", options)  # Debugging
+         threading = options['use_threading']
+         # 'shutdown_message' is a stealth option.
+         shutdown_message = options.get('shutdown_message', '')
+         quit_command = 'CTRL-BREAK' if sys.platform == 'win32' else 'CONTROL-C'
+ 
+-        self.stdout.write("Performing system checks...\n\n")
+-        self.check(display_num_errors=True)
+-        # Need to check migrations here, so can't use the
+-        # requires_migrations_check attribute.
+-        self.check_migrations()
++        if not options.get('skip_checks'):
++            self.stdout.write("Performing system checks...\n\n")
++            self.check(display_num_errors=True)
++            # Need to check migrations here, so can't use the
++            # requires_migrations_check attribute.
++            self.check_migrations()
+         now = datetime.now().strftime('%B %d, %Y - %X')
+         self.stdout.write(now)
+         self.stdout.write((
+diff --git a/tests/i18n/sampleproject/sampleproject/settings.py b/tests/i18n/sampleproject/sampleproject/settings.py
+index e69de29bb2..3753c93135 100644
+--- a/tests/i18n/sampleproject/sampleproject/settings.py
++++ b/tests/i18n/sampleproject/sampleproject/settings.py
+@@ -0,0 +1,9 @@
++SECRET_KEY = 'dummy-secret-key-for-testing'
++DEBUG = True
++ALLOWED_HOSTS = []
++
++INSTALLED_APPS = [
++    'django.contrib.staticfiles',
++]
++
++STATIC_URL = '/static/'
+\ No newline at end of file

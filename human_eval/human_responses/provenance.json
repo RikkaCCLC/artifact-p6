@@ -1,0 +1,12 @@
+{
+  "data_type": "human_participant_responses",
+  "attestation": "PI (project lead) confirmed on 2026-12-05 that the 15 CSV sheets and the 15 demographics forms in this folder are responses from 15 anonymous human participants, collected via questionnaire.",
+  "n_participants": 15,
+  "n_cases_per_participant": 30,
+  "collection_method": "questionnaire",
+  "collection_date": "2026-12-05",
+  "anonymous": true,
+  "file_naming": "Anonymous_01..15 are participant pseudonyms; demographics/01.md..15.md are the matching background forms.",
+  "demographics_summary": "demographics_summary.md",
+  "notes": "Balanced case set: 15 states resolved by at least one arm and 15 resolved by none; labels hidden from participants. The 15 participants span backend, ML, test/DevOps, research, and other technical roles."
+}

@@ -1,0 +1,64 @@
+diff --git a/lib/matplotlib/axes/_base.py b/lib/matplotlib/axes/_base.py
+index da2dea6f57..3f87d96cff 100644
+--- a/lib/matplotlib/axes/_base.py
++++ b/lib/matplotlib/axes/_base.py
+@@ -3591,13 +3591,7 @@ class _AxesBase(martist.Artist):
+         >>> set_ylim(bottom, top)
+         >>> set_ylim((bottom, top))
+         >>> bottom, top = set_ylim(bottom, top)
+-
+-        One limit may be left unchanged.
+-
+-        >>> set_ylim(top=top_lim)
+-
+-        Limits may be passed in reverse order to flip the direction of
+-        the y-axis. For example, suppose ``y`` represents depth of the
++        """
+         ocean in m. The y-axis limits might be set like the following
+         so 5000 m depth is at the bottom of the plot and the surface,
+         0 m, is at the top.
+diff --git a/lib/matplotlib/scale.py b/lib/matplotlib/scale.py
+index b482a664b7..3bda3505ea 100644
+--- a/lib/matplotlib/scale.py
++++ b/lib/matplotlib/scale.py
+@@ -419,14 +419,19 @@ class LogScale(ScaleBase):
+ 
+     def limit_range_for_scale(self, vmin, vmax, minpos):
+         """
+-        Limit the domain to positive values.
++        Limit the domain to positive values and respect inversion.
+         """
+         if not np.isfinite(minpos):
+             minpos = 1e-300  # This value should rarely if ever
+                              # end up with a visible effect.
+ 
+-        return (minpos if vmin <= 0 else vmin,
+-                minpos if vmax <= 0 else vmax)
++        vmin = minpos if vmin <= 0 else vmin
++        vmax = minpos if vmax <= 0 else vmax
++
++        # Ensure the order of vmin and vmax is preserved to respect inversion
++        if vmin > vmax:
++            return vmax, vmin
++        return vmin, vmax
+ 
+ 
+ class FuncScaleLog(LogScale):
+diff --git a/reproduce_error.py b/reproduce_error.py
+new file mode 100644
+index 0000000000..f7f7c92380
+--- /dev/null
++++ b/reproduce_error.py
+@@ -0,0 +1,12 @@
++import numpy as np
++import matplotlib.pyplot as plt
++
++y = np.linspace(1000e2, 1, 100)
++x = np.exp(-np.linspace(0, 1, y.size))
++
++for yscale in ("linear", "log"):
++    fig, ax = plt.subplots()
++    ax.plot(x, y)
++    ax.set_yscale(yscale)
++    ax.set_ylim(y.max(), y.min())
++plt.show()

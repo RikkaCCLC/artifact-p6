@@ -1,0 +1,156 @@
+\section{Benchmark and Protocol}
+
+\subsection{Unit of analysis}
+
+Our unit is a \textbf{failure state}: an instance-specific repository snapshot, a failed
+patch produced by an agent, the target tests, and the trajectory history that led
+to the failure. The same instance can contribute more than one failure state if
+different trajectories fail differently, but in this paper each of the 48 states
+comes from a distinct instance. We do not treat "failure category" as the unit of
+analysis, and we do not impose a failure taxonomy on the data; the negative
+result in Section~6 concerns observable grouping (repository/task family) and
+trajectory-level features, not a hand-labeled category scheme. This choice is
+deliberate: a taxonomy would add an annotation layer that is itself unvalidated,
+and the paper's question is whether coarse, pre-intervention observables can
+support triage.
+
+\subsection{Source trajectories and inclusion}
+
+We draw from the P3 corpus~\cite{swebench} of SWE-bench Verified trajectories: 1,998 parseable
+SWE-agent trajectories over 500 instances, produced by four models
+(Claude-Sonnet-4, DeepSeek-chat, DeepSeek-R1, Devstral-small). We use
+DeepSeek-chat trajectories for the failure states, because they provide a
+consistent scaffold and a large pool of non-empty failed patches. We exclude
+trajectories with empty submissions, and we exclude trajectories whose failed
+patch touches the dataset's \texttt{test\_patch} files; this avoids confounding a
+recovery with a test-file modification.
+
+We then run the SWE-bench harness~\cite{swebench} on each candidate failed patch. A candidate is
+included only if the harness reports it \textbf{unresolved}. This filtering is
+essential: the P3 corpus contains both resolved and unresolved trajectories, and
+a model's "failed" patch is not necessarily a failure. Of 80 candidates, 32 were
+resolved by the harness and excluded; the remaining 48 form the benchmark
+(20 from the first 40 candidates, 28 from the second 40). The 48 states cover
+four repositories: astropy (11), django (23), matplotlib (8), and scikit-learn
+(6). The skew toward django is a limitation, not a design target; repository is
+recorded for every state and used as a grouping variable in Section~6.
+
+\subsection{Failure-state construction}
+
+For each included instance we store a replayable manifest:
+
+\begin{itemize}
+\item \texttt{history.json}: the P3 trajectory messages up to the failure point.
+\item \texttt{failed.patch}: the agent's failed patch at the failure point.
+\item \texttt{test.patch}: the dataset test patch, applied before evaluation.
+\item \texttt{problem.txt}: the issue statement.
+\item \texttt{replay\_config.json}: the SWE-agent environment and action configuration.
+\item \texttt{meta.json}: image, repo, FAIL\_TO\_PASS / PASS\_TO\_PASS, patch size.
+\end{itemize}
+
+At run time the environment starts from the instance image, applies
+\texttt{test.patch}, and (except for rollback) applies \texttt{failed.patch}. The target tests
+therefore fail at the start of every arm. The agent continues from that state; we
+do not replay logged actions. The final patch is filtered to remove any test-file
+changes before it is sent to the harness.
+
+\subsection{Five intervention arms}
+
+All arms use the same live SWE-agent loop~\cite{sweagent}, the same model, and the same maximum
+step budget; only the injected intervention differs.
+
+The no-treatment arm is the control: it receives the same state and history as
+retry, but no instruction to change strategy. Rollback tests whether resetting
+the working tree helps. Context rewrite tests whether compressing history helps.
+Tool-switch tests whether a different edit interface helps without changing the
+sampling or the history. The five arms are not combinations; each is a single
+intervention.
+
+\subsection{Models}
+
+The main matrix uses \textbf{DeepSeek-V4.1-Flash} via the DeepSeek API. The cross-model
+matrix uses \textbf{GLM-4.6} via the Zhipu OpenAI-compatible API. GLM's model name is
+not in the default LiteLLM metadata, so we register it as a function-calling
+model before running; with that registration it uses native tool calls through
+the same SWE-agent loop. Both models run at temperature 0.8, with the same
+prompts and step budget.
+
+We also ran \textbf{Qwen3.5-35B-A3B-FP8} locally on an RTX 6000D as a weak-model
+control. It resolved 0/48 under retry with 10 steps; we do not use it in the main
+matrix because its tool use is too weak to compare arms meaningfully. It is
+reported as a lower bound, not as evidence about arm ranking.
+
+\subsection{Budget manipulation}
+
+The budget experiment holds the failure state and the retry arm fixed and varies
+the maximum number of continuation steps: 5, 10, 20, and 40. The 10-step run is
+the default used in the five-arm matrix. The 20- and 40-step runs use the same
+prompts and state; only the cap changes. This is a manipulation of remaining
+budget, not of the failure point: the agent starts from the same failed patch in
+all four runs. The experiment therefore estimates the effect of additional
+continuation room, not the effect of failing later or earlier.
+
+\subsection{Outcome and harness}
+
+Every run ends with a patch (possibly empty) and is evaluated by the SWE-bench
+5.0.2 harness on the instance image. A run is \textbf{resolved} only if the harness
+reports all FAIL\_TO\_PASS tests passing and no PASS\_TO\_PASS regressions. An empty
+patch is recorded as \texttt{empty}, not silently dropped; a harness error is recorded
+separately. We do not use an in-container pytest result as the final outcome,
+because test-patch application and test selection differ from the harness. This
+is also why the harness-confirmation step in Section~3.2 is not optional.
+
+\subsection{Human evaluation}
+
+To test whether developers can perform the triage that the paper is asking
+about, we recruit 15 anonymous participants with coding-agent experience. Each
+participant sees the same 30 cases: 15 states that at least one arm resolves and
+15 that no arm resolves, with labels hidden and cases shuffled. For each case we
+show the repository, issue text, failed patch, and changed files---the same
+information a developer would have at the failure point---and ask five questions:
+whether the failure is worth rescuing, which arm to try first, the probability of
+recovery (0--100), the minimum additional steps (0--40), and confidence (1--5).
+Participants are told not to look up the issue or discuss with others. The study
+was administered as a questionnaire on 2026-12-05; responses are anonymous.
+Participants span backend (4), ML/algorithm (4), test/DevOps (4), research (3),
+and other technical roles (3); 11 have more than three years of programming
+experience, 12 use an AI coding tool at least weekly, and 8 have maintained an
+open-source repository or handled issues. Because the 30 cases are balanced by
+design, the human accuracy is not an estimate of the base rate of recoverable
+failures; it measures discrimination on a balanced set. We did not collect gender,
+age, or employer, so we cannot stratify on those attributes.
+
+\subsection{Metrics}
+
+For each arm we report the number resolved, unresolved, empty, and error, and
+raw $\delta$ = resolved / 48. Empty patches are arm failures: a rollback that produces
+no edit is not a missing data point. Conditional $\delta$ (resolved / non-empty) is
+reported only as a secondary diagnostic, because conditioning on non-empty
+selects on a post-treatment variable.
+
+For the budget experiment we report resolved counts and rates at each step cap.
+For the human study we report AUC of the probability judgment against the
+harness outcome, rescue accuracy / precision / recall / F1, first-arm
+correctness (chosen arm resolved, or \texttt{give up} when no arm resolves), Brier
+score, confidence, and pairwise agreement. Confidence intervals for the human
+study are clustered by participant.
+
+\subsection{Reproducibility and artifacts}
+
+The benchmark ships as per-instance directories with history, patches, problem
+statement, replay config, and metadata; the runner is a manifest-driven
+SWE-agent loop. The paper reports model names, step budgets, temperature, and
+the harness version. API keys and participant identities are not included. The
+human-eval package contains the case file, the questionnaire, the blank
+response template, and the analysis script; the provenance file records the
+collection date and the PI's attestation. We will release the artifact under an
+anonymous link, subject to the licenses of the upstream repositories and
+datasets.
+
+\subsection{Scope}
+
+The benchmark is not a random sample of all coding-agent failures. It is a
+harness-confirmed set of failures from one scaffold and one trajectory model,
+with two evaluation models and one weak-model control. The 48 states are enough
+for paired arm comparisons and for a first dose-response estimate, but not for
+estimating population recovery rates. We return to this in Section~8.

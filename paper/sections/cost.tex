@@ -1,0 +1,100 @@
+\section{Cost and Policy}
+
+The arm matrix shows what is possible; it does not show what is worth doing. This
+section turns the measurements into a cost-aware comparison of three strategies:
+run a fixed single arm, escalate sequentially through arms, or run all arms.
+
+\subsection{What a cost unit means}
+
+We measure API cost from the runner's \texttt{tokens\_sent} and \texttt{tokens\_received} counters.
+For GLM-4.6, a 10-step arm over 48 states uses about 4.4--5.2M input tokens and
+under 0.06M output tokens; the provider-reported price for a retry run of this
+size is about \textyen{}4 (a provider-side estimate, not an invoice). We define one
+\textbf{cost unit} as one 10-step continuation on one failure state. A full
+48-state arm therefore costs 48 units; a 20-step retry costs 96 (2 per state),
+a 40-step retry costs 192, a 60-step retry costs 288, and the five-arm union
+costs 240. This is an approximation, not a billing statement: token counts grow
+with context, prices change, and the two models have different prices. The unit
+is useful because it makes the strategies comparable on the same scale.
+
+For Flash, the absolute API price is lower, so the same unit is cheaper in yuan;
+the relative comparison is what matters. The AutoDL Qwen run is excluded from the
+policy table: its 0/48 is a capability floor, not a cost-effective arm.
+
+\subsection{Three strategies}
+
+Table~\ref{tab:policy} reports the comparison. On Flash, the best single arm is tool-switch:
+14 resolved for 48 units, or 0.292 resolved per unit. No-treatment is 12/48
+(0.250), retry is 10/48 (0.208), and retry at 20 steps is 24/96 (0.250). Retry at
+40 steps reaches 40/192 (0.208) and at 60 steps 44/288 (0.153): the most absolute
+recoveries, but at four to six times the cost, and their per-unit rate is below
+tool-switch and no-treatment.
+
+On GLM, no-treatment is the best single arm: 10/48 (0.208). Tool-switch is 6/48
+(0.125); retry is 5/48 (0.104). The pattern is the same as Section~5: the best arm is
+model-specific, and retry is not it.
+
+The second strategy is sequential escalation. Start with the best single arm, and
+spend the next arm only on the failures that remain unresolved. On Flash, the
+order no-treatment $\rightarrow$ tool-switch $\rightarrow$ retry yields 19 resolved for about 114 units
+(0.167); tool-switch $\rightarrow$ no-treatment $\rightarrow$ retry yields 19 for 112 units (0.170).
+Both are worse per unit than the best single arm (0.292), even though they reach
+the five-arm union. The reason is mechanical: every additional arm is paid on the
+surviving set, and the unique recoveries are few.
+
+The third strategy is to run all five arms on every failure. On Flash this gives
+the same 19 resolved for 240 units (0.079); on GLM it gives 13 for 240 (0.054).
+It is the worst of the three strategies per unit cost. The union is larger than
+any single arm, but the marginal recoveries are expensive: on Flash, moving from
+tool-switch (14) to the union (19) costs four additional arms and buys five
+recoveries; on GLM, moving from no-treatment (10) to the union (13) buys three.
+
+\subsection{Cost per recovery}
+
+The same arithmetic in cost-per-recovery terms is starker. On GLM, no-treatment
+costs about \textyen{}4 for 10 recoveries, or \textyen{}0.4 per recovery; retry costs about \textyen{}4 for
+5, or \textyen{}0.8 per recovery, and contributes no unique recovery. The five-arm union
+costs \textyen{}16--20 for 13, or \textyen{}1.2--1.5 per recovery. The cheapest recovery is not the
+one produced by the most aggressive arm; it is the one produced by the arm that
+matches the model and the state.
+
+On Flash, the absolute prices are lower but the ordering is the same: tool-switch
+is the best single arm per unit, and the union is the most expensive per unit.
+Retry at 60 steps is attractive if the objective is "maximize resolved at any
+cost" (44/48), but it is not attractive per unit; the budget curve's marginal
+return is declining, and the last 20 steps buy only 4 recoveries for 96 units
+(roughly twice the cost of the first 20).
+
+\subsection{Recommendation}
+
+The practical recommendation is not "always run five arms," and it is not "always
+retry." It is:
+
+1. \textbf{Calibrate the arm on a small harness-verified set.} Run the candidate arms
+   on 20--50 failures; pick the arm with the best resolved-per-unit for the model
+   and workload. In our data, that is tool-switch for Flash and no-treatment for
+   GLM, but the point is the calibration procedure, not the specific winner.
+2. \textbf{Spend budget on the selected arm before adding arms.} Moving from 10 to 20
+   steps on retry buys 14 recoveries on Flash; adding four more arms buys five.
+   Budget and arm are not interchangeable, but budget on the right arm is the
+   better first move.
+3. \textbf{Report resolved-per-unit, not just resolved.} A five-arm union that is
+   barely above the best single arm is a poor use of engineering and API budget.
+4. \textbf{Do not use category or first judgment as the allocation rule.} The negative
+   triage result in Section~6 says those signals are weak; the harness-calibrated arm is
+   the reliable signal we have.
+
+\subsection{Limits of the cost analysis}
+
+The cost unit is an approximation: token counts are model- and context-dependent,
+prices change, and we did not run a full billing reconciliation. The arm
+comparison is on 48 failures from one scaffold and two models; a different
+workload can change the ranking. The policy table uses raw resolved counts and
+keeps empty patches as failures; a deployment might treat empty patches
+differently (e.g., retry them automatically), which would change the arithmetic.
+These limits do not change the main ordering---best single arm > sequential > all
+arms---but they bound how precisely we can state the cost per recovery.
+
+\begin{quote}
+Table~\ref{tab:policy} near here.
+\end{quote}

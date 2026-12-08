@@ -1,0 +1,16 @@
+﻿id,roles,experience,ai_freq,tools,oss,familiarity,education
+01,软件工程师 / 后端,3–5 年,每天,Cursor;Claude Code;GitHub Copilot,是,4,硕士
+02,算法 / ML 工程师,1–3 年,每周,Codex / ChatGPT;通义灵码 / Qwen Coder,否,3,硕士
+03,研究员 / 博士生,5–10 年,偶尔（每月几次）,Claude Code;Codex / ChatGPT,是,5,博士
+10,其他：产品经理（技术背景）,5–10 年,每周,Cursor;Claude Code,否,2,硕士
+11,软件工程师 / 后端,>10 年,每周,GitHub Copilot;Codex / ChatGPT;其他：Tabnine,是,4,本科
+12,算法 / ML 工程师,1–3 年,每天,Cursor;Claude Code;通义灵码 / Qwen Coder,否,3,硕士
+13,研究员 / 博士生,<1 年,偶尔（每月几次）,Codex / ChatGPT,否,2,硕士
+14,软件工程师 / 后端;测试 / DevOps / SRE,5–10 年,每天,Cursor;Claude Code;GitHub Copilot,是,4,博士
+15,其他：独立开发者,>10 年,每天,Cursor;Claude Code;Codex / ChatGPT;其他：Aider,是,5,其他：大专
+4,测试 / DevOps / SRE,5–10 年,每天,Cursor;GitHub Copilot,是,3,本科
+5,软件工程师 / 后端;测试 / DevOps / SRE,>10 年,每天,Claude Code;GitHub Copilot;其他：Windsurf,是,4,本科
+6,算法 / ML 工程师,3–5 年,每周,Cursor;通义灵码 / Qwen Coder,否,2,硕士
+7,其他：转行开发者,<1 年,每周,GitHub Copilot;Codex / ChatGPT,否,1,本科
+8,算法 / ML 工程师;研究员 / 博士生,3–5 年,每天,Cursor;Claude Code;Codex / ChatGPT,是,5,博士
+9,测试 / DevOps / SRE,3–5 年,没用过,,否,1,本科

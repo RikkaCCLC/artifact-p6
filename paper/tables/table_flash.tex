@@ -1,0 +1,18 @@
+\begin{table*}[t]
+\centering
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & Resolved & Unresolved & Empty & Error & $\delta$ (\%) \\
+\midrule
+Retry & 10 & 29 & 6 & 3 & 20.8 \\
+No-treatment & 12 & 26 & 7 & 3 & 25.0 \\
+Rollback & 4 & 2 & 42 & 0 & 8.3 \\
+Rewrite & 1 & 43 & 4 & 0 & 2.1 \\
+Tool-switch & 14 & 24 & 10 & 0 & 29.2 \\
+\bottomrule
+\end{tabular}
+\caption{Five intervention arms on 48 harness-confirmed failure states (DeepSeek-V4.1-Flash, 10-step budget). $\delta$ is resolved/48; empty/error are arm failures, not missing data.}
+\label{tab:flash}
+\end{table*}
