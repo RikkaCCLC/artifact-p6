@@ -1,22 +1,21 @@
-﻿\section{From Measurement to Allocation}
+\section{From measurement to allocation}
 
-The arm matrix shows what is possible. Allocation asks what is worth doing. We
-compare three strategies: run a fixed single arm, escalate sequentially through
-arms, or run all arms on every failure.
+We now compare three ways to spend the same budget: run a fixed single arm,
+escalate sequentially through arms, or run all arms on every failure.
 
 \subsection{The cost unit}
 
 We measure API cost from the runner's \texttt{tokens\_sent} and
 \texttt{tokens\_received} counters. For GLM-4.6, a 10-step arm over 48 states uses
-about 4.4--5.2M input tokens and under 0.06M output tokens; the provider-reported
+about 4.4 to 5.2M input tokens and under 0.06M output tokens; the provider-reported
 price for a retry run of this size is about \textyen{}4, a provider-side estimate
-rather than an invoice. One \textbf{cost unit} is one 10-step continuation on one
-failure state. A full 48-state arm costs 48 units; a 20-step retry costs 96, a
-40-step retry 192, a 60-step retry 288, and the five-arm union 240.
+rather than an invoice. One cost unit is one 10-step continuation on one failure
+state. A full 48-state arm costs 48 units; a 20-step retry costs 96, a 40-step
+retry 192, a 60-step retry 288, and the five-arm union 240.
 
 For Flash the absolute API price is lower, so the same unit is cheaper in yuan;
 the relative comparison is what matters. The AutoDL Qwen run is excluded from the
-policy table because its 0/48 is a capability floor, not a cost-effective arm.
+policy table because its 0/48 reflects a capability floor.
 
 \subsection{Three strategies}
 
@@ -28,43 +27,44 @@ absolute recovery, at four to six times the cost, and a lower per-unit rate than
 tool-switch and no-treatment.
 
 On GLM, no-treatment is the best single arm with 10/48 (0.208). Tool-switch is
-6/48 (0.125) and retry 5/48 (0.104). The best arm is model-specific, and retry is
-not it.
+6/48 (0.125) and retry 5/48 (0.104). The winner follows the model; retry does not
+win on either.
 
-Sequential escalation starts with the best single arm and spends the next arm only
-on the failures that remain unresolved. On Flash, the order no-treatment,
-tool-switch, retry yields 19 resolved for about 114 units (0.167);
-tool-switch, no-treatment, retry yields 19 for 112 units (0.170). Both reach the
-five-arm union and both are below the best single arm per unit. Every additional
+Sequential escalation starts with the best single arm and spends the next arm on
+the failures that remain unresolved. On Flash, the order no-treatment,
+tool-switch, retry returns 19 resolved for about 114 units (0.167);
+tool-switch, no-treatment, retry returns 19 for 112 units (0.170). Both reach the
+five-arm union and both sit below the best single arm per unit. Every additional
 arm is paid on the surviving set, and the unique recoveries are few.
 
-Running all five arms on every failure gives the same 19 resolved on Flash for 240
-units (0.079), and 13 on GLM for 240 (0.054). The union is larger than any single
-arm, and the marginal recoveries are expensive: on Flash, moving from tool-switch
-(14) to the union (19) costs four additional arms and buys five recoveries; on
-GLM, moving from no-treatment (10) to the union (13) buys three.
+Running all five arms on every failure returns the same 19 resolved on Flash for
+240 units (0.079), and 13 on GLM for 240 (0.054). The union is larger than any
+single arm, and the marginal recoveries are expensive: on Flash, moving from
+tool-switch (14) to the union (19) costs four additional arms and returns five
+recoveries; on GLM, moving from no-treatment (10) to the union (13) returns three.
 
 \subsection{Cost per recovery}
 
 On GLM, no-treatment costs about \textyen{}4 for 10 recoveries, or \textyen{}0.4
 per recovery. Retry costs about \textyen{}4 for 5, or \textyen{}0.8 per recovery,
-and contributes no unique recovery. The five-arm union costs \textyen{}16--20 for
-13, or \textyen{}1.2--1.5 per recovery. The cheapest recovery comes from the arm
-that matches the model and the state, not from the most aggressive arm.
+and adds no unique recovery. The five-arm union costs \textyen{}16 to \textyen{}20
+for 13, or \textyen{}1.2 to \textyen{}1.5 per recovery. The cheapest recovery comes
+from the arm that matches the model and the state, not from the most aggressive
+arm.
 
 On Flash the absolute prices are lower and the ordering is the same: tool-switch
 is the best single arm per unit, and the union is the most expensive per unit.
 Retry at 60 steps is the choice when the objective is to maximize resolved at any
-cost (44/48). Per unit it is below the best single arm, and the last 20 steps buy
-four recoveries for 96 units, roughly twice the cost of the first 20.
+cost (44/48). Per unit it sits below the best single arm, and the last 20 steps
+return four recoveries for 96 units, roughly twice the cost of the first 20.
 
 \subsection{Calibration on held-out failures}
 
-A calibration-first policy is only useful if the arm selected on a calibration set
-transfers to failures the selector did not see. We simulate 5,000 random 24/24
-splits of the 48 states for each model. On one half we select the arm with the
-most resolved states, breaking ties in favor of retry; on the other half we count
-how many states the selected arm recovers.
+A calibration policy needs the selected arm to transfer to failures the selector
+did not see. We simulate 5,000 random 24/24 splits of the 48 states for each
+model. On one half we select the arm with the most resolved states, breaking ties
+in favor of retry; on the other half we count how many states the selected arm
+recovers.
 
 Table~\ref{tab:calibration} reports the result. On Flash the calibrated arm
 recovers 5.77 of 24 held-out states on average, retry 4.95. On GLM the calibrated
@@ -78,15 +78,15 @@ oracle would capture, and it does so with one arm.
 
 The measurements support a calibration-first policy. Calibrate the arm on a small
 harness-verified set, then spend the budget on that arm. In our data the calibrated
-arm is tool-switch for Flash and no-treatment for GLM; the procedure, not the
-specific winner, is the contribution.
+arm is tool-switch for Flash and no-treatment for GLM; the winner varies by model,
+and the procedure is the contribution.
 
 Spend budget on the selected arm before adding arms. Moving retry from 10 to 20
-steps buys 14 recoveries on Flash; adding four more arms buys five. Budget and arm
-are not interchangeable, and budget on the right arm is the better first move.
+steps returns 14 recoveries on Flash; adding four more arms returns five. Budget
+and arm are not interchangeable, and budget on the right arm is the better first
+move.
 
-Report resolved per unit, not only resolved. A five-arm union that is barely above
+Report resolved per unit as well as resolved. A five-arm union that is barely above
 the best single arm is a poor use of engineering and API budget. Use the
 harness-calibrated arm as the allocation rule; category labels and first judgments
-are not reliable substitutes.
-
+are unreliable substitutes.

@@ -1,58 +1,53 @@
-\section{Scope and Validity}
+\section{Scope and validity}
 
 The benchmark is a controlled set of 48 harness-confirmed failures, built for
-paired comparisons of arms and budgets. It is not a random sample of coding-agent
-failures. The failure states come from one scaffold (SWE-agent) and one trajectory
+paired comparisons of arms and budgets. It does not estimate population recovery
+rates. The failure states come from one scaffold (SWE-agent) and one trajectory
 model (DeepSeek-chat), and the intervention matrix uses two evaluation models,
-DeepSeek-V4.1-Flash and GLM-4.6. Qwen3.5-35B serves as a capability floor. The
+DeepSeek-V4.1-Flash and GLM-4.6. Qwen3.5-35B is a capability floor. The
 protocol transfers to another scaffold or model; the specific arm ranking is an
 empirical question for that setting.
 
-The outcome is the SWE-bench harness decision. A patch that passes the target
-tests can still be brittle, and a reasonable patch can fail a hidden test. The
-harness is the standard outcome in this literature and the only one that lets us
-compare arms on the same states. Empty patches count as arm failures. The main
-matrix uses one run per state, arm, and model, so the Wilson intervals are wide;
-the paired instance-level transitions and the full 48-state matrix carry the
-argument. An earlier 20-state pilot reversed the retry and no-treatment ordering;
-the full 48-state matrix is the primary result, and the reversal is why we report
-instance-level movement alongside aggregate rates.
+The SWE-bench harness decides the outcome. A patch that passes the target tests can
+still be brittle, and a reasonable patch can fail a hidden test. The harness is
+the standard outcome in this literature and the one that lets us compare arms on
+the same states. Empty patches count as arm failures. The main matrix uses one run
+per state, arm, and model, so the Wilson intervals are wide; the paired
+instance-level transitions and the full 48-state matrix carry the argument. An
+earlier 20-state pilot reversed the retry and no-treatment ordering; the full set
+is the primary result, and the reversal is why we report instance-level movement
+alongside aggregate rates.
 
 The human study uses 15 participants and a balanced 30-case set, so its accuracy
-is a measure of discrimination on that set, not a base-rate estimate. Participants
-span backend, ML, test/DevOps, research, and other technical roles; 11 have more
-than three years of programming experience, 12 use an AI coding tool at least
-weekly, and 8 have maintained an open-source repository or handled issues. We did
-not collect gender, age, or employer, so the sample is not representative on those
-attributes.
+measures discrimination on that set, not a base rate. Participants span backend,
+ML, test/DevOps, research, and other technical roles; 11 have more than three years
+of programming experience, 12 use an AI coding tool at least weekly, and 8 have
+maintained an open-source repository or handled issues. We did not collect gender,
+age, or employer, so the sample is not representative on those attributes.
 
 The cost analysis uses measured token counts and provider-reported prices. Prices
-change, prompt caching and batch discounts are not included, and the yuan figures
-are estimates rather than invoices. The ordering, best single arm above sequential
-escalation above all arms, is stable across the two models and the price range we
+change, prompt caching and batch discounts are excluded, and the yuan figures are
+estimates rather than invoices. The ordering, best single arm above sequential
+escalation above all arms, holds across the two models and the price range we
 observed. The benchmark, protocol, anonymized human responses, and analysis
 scripts are in the artifact.
 
 \section{Conclusion}
 
-Failed coding agents are usually treated as instances of a failure category, and
-the default response is often to retry. The measurements in this paper give a
-different account. On the same 48 harness-confirmed failure states, the retry
-budget alone moves the resolved rate from 4.2\% to 91.7\%, and the curve flattens
-after 40 steps. The best intervention changes with the model: tool-switch on Flash,
-no-treatment on GLM. Retry is never the best arm. The five-arm union adds five
-recoveries on Flash and three on GLM over the best single arm, at roughly five
-times the arm cost.
+A failed coding agent leaves a state that several interventions can still reach.
+On the same 48 harness-confirmed failures, the retry budget alone moves the
+resolved rate from 4.2\% to 91.7\%, and the curve flattens after 40 steps. The best
+intervention changes with the model: tool-switch on Flash, no-treatment on GLM.
+Retry never wins. The five-arm union adds five recoveries on Flash and three on
+GLM over the best single arm, at roughly five times the arm cost.
 
 Repository grouping and simple trajectory features do not turn recovery into a
-triage problem. Fifteen participants, despite high agreement with each other,
-over-rescue and choose the correct arm 26.2\% of the time against a 20\% chance
-baseline. The usable signal is the harness outcome of a candidate arm on a small
-calibration set.
+triage problem. Fifteen participants agree with each other, over-rescue, and
+choose the correct arm 26.2\% of the time against a 20\% chance baseline. The
+usable signal is the harness outcome of a candidate arm on a small calibration set.
 
-The resulting policy is direct. Calibrate the arm, spend the budget on that arm,
-and report resolved per unit alongside resolved. The benchmark and live protocol
-make the post-failure decision measurable, and they show why evaluation should
-report budget-conditioned, per-arm, per-model outcomes rather than a category-level
-recovery rate or a retry default.
-
+The policy follows from those measurements. Calibrate the arm, spend the budget on
+that arm, and report resolved per unit alongside resolved. The benchmark and live
+protocol make the post-failure decision measurable, and they show why evaluation
+should report budget-conditioned, per-arm, per-model outcomes instead of a
+category-level recovery rate or a retry default.

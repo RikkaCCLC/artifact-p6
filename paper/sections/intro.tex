@@ -1,70 +1,68 @@
 \section{Introduction}
 
-A coding agent fails. The target tests still fail, the patch is incomplete or in
-the wrong place, and the context is long. The engineer can resubmit the same
+When a coding agent fails, the target tests still fail, the patch is incomplete or
+in the wrong place, and the context is long. The engineer can resubmit the same
 state, roll the workspace back, compress the history, change the editing tool, or
-stop spending on this instance. In practice the decision often collapses into a
+stop spending on this instance. Most agent harnesses reduce that choice to a
 default: retry, sometimes with more steps, sometimes prioritized by the failure
 category reported by an evaluation framework.
 
-This paper measures that decision. We take 48 failure states that the SWE-bench
+We measure the choice directly. We take 48 failure states that the SWE-bench
 harness~\cite{swebench} confirms unresolved and apply five interventions to each:
-retry, no-treatment (a control that only appends \texttt{Continue.}), rollback,
+retry, no-treatment (a control that appends only \texttt{Continue.}), rollback,
 context rewrite, and tool-switch. We run the matrix on DeepSeek-V4.1-Flash and
-GLM-4.6, and we vary the retry budget from 5 to 60 continuation steps on the same
-states. Every run is a live continuation from the same failed patch. Every
-outcome is decided by the harness.
+GLM-4.6 and vary the retry budget from 5 to 60 continuation steps on the same
+states. Each run continues from the same failed patch, and the harness decides
+the outcome.
 
-The measurements answer four questions that current practice leaves implicit.
-First, how much does the remaining budget change recovery on an unchanged failure
-state? Second, does the best intervention stay the same across models? Third, can
-repository or task family, simple trajectory features, or developer judgment
-predict which failures are worth rescuing? Fourth, which allocation strategy
-gives the most recoveries per unit of API cost?
+We ask four questions. How much does the remaining budget change recovery on an
+unchanged failure state? Does the best intervention stay the same across models?
+Can repository or task family, simple trajectory features, or developer judgment
+predict which failures are worth rescuing? Which allocation strategy returns the
+most recoveries per unit of API cost?
 
-The budget result is the cleanest. Holding the failure state and the arm fixed,
-the resolved rate rises from 4.2\% at 5 steps to 20.8\% at 10, 50.0\% at 20,
-83.3\% at 40, and 91.7\% at 60. The curve is monotone and approaches saturation;
-the last 20 steps add four recoveries. A category-level recovery number that does
-not condition on the remaining budget mixes states with very different recovery
-probabilities.
+Budget moves the outcome first. Holding the failure state and the arm fixed, the
+resolved rate rises from 4.2\% at 5 steps to 20.8\% at 10, 50.0\% at 20, 83.3\% at
+40, and 91.7\% at 60. The last 20 steps add four recoveries, so the curve is close
+to its ceiling. A recovery number measured at one cap mixes states that differ by
+a factor of 20 on the same task family.
 
-The arm result changes the default. On Flash, tool-switch is the best arm with
-14/48 resolved, followed by no-treatment with 12/48 and retry with 10/48. On GLM,
-no-treatment is best with 10/48, followed by tool-switch with 6/48 and retry with
-5/48. Retry, the default in most agent loops, is never the best arm. The five-arm
-union reaches 19/48 on Flash and 13/48 on GLM, five and three recoveries above the
-best single arm at roughly five times the arm cost. A second edit interface
-(\texttt{edit\_rewrite}) resolves 11/48 on Flash and 0/48 on GLM, which shows that
-the value of a tool switch depends on the model and the interface, not on the
-label ``tool-switch.''
+Changing the arm alters the ranking, and the ranking follows the model. On Flash,
+tool-switch is the best arm with 14/48 resolved, followed by no-treatment with
+12/48 and retry with 10/48. On GLM, no-treatment is best with 10/48, followed by
+tool-switch with 6/48 and retry with 5/48. Retry, the default in most agent loops,
+lands third on Flash and third or tied for third on GLM. The five-arm union reaches
+19/48 on Flash and 13/48 on GLM, five and three recoveries above the best single
+arm at roughly five times the arm cost. A second edit interface
+(\texttt{edit\_rewrite}) resolves 11/48 on Flash and 0/48 on GLM, so the value of a
+tool switch follows the model and the interface; the label alone does not
+predict it.
 
-The triage result explains why calibration belongs in the loop. Repository is a
-strong descriptive grouping in our data: scikit-learn failures are recoverable in
+A natural shortcut is to predict which failures are worth rescuing. Repository is
+a strong descriptive grouping in our data: scikit-learn failures are recoverable in
 5 of 6 cases and matplotlib failures in 0 of 8. The cells are small and confounded
-with task difficulty, so the grouping does not become a decision rule. Simple
+with task difficulty, so the grouping does not support a decision rule. Simple
 pre-intervention trajectory features have AUCs between 0.31 and 0.50. In a
 questionnaire with 15 participants and 450 judgments, the probability of recovery
 has AUC 0.589, rescue accuracy is 0.529, and first-arm correctness is 0.262
 against a 20\% chance baseline. Participants agree with each other (pairwise
-agreement 0.931) and consistently over-rescue: recall is 0.978 and precision is
-0.515. The reliable signal is the harness outcome of the candidate arm on a small
+agreement 0.931) and over-rescue: recall is 0.978 and precision is 0.515. The
+signal that does transfer is the harness outcome of the candidate arm on a small
 calibration set.
 
-The cost result turns the matrix into a policy. On Flash, the best single arm
-yields 0.292 resolved per unit, no-treatment 0.250, sequential escalation about
-0.167, and running all five arms 0.079. On GLM, the best single arm yields 0.208,
-sequential escalation is lower, and all five arms yield 0.054. The policy that
-follows is direct: calibrate the arm on a small harness-verified set, then spend
-the budget on that arm.
+Allocation turns those measurements into a policy. On Flash, the best single arm
+returns 0.292 resolved per unit, no-treatment 0.250, sequential escalation about
+0.167, and all five arms 0.079. On GLM, the best single arm returns 0.208,
+sequential escalation less, and all five arms 0.054. Calibrate the arm on a small
+harness-verified set, then spend the budget on that arm.
 
 These measurements support one claim:
 
 \begin{quote}
 Recoverability is a function of the remaining budget, the model, and the
 intervention arm, with strong interactions among them. A failure-category label,
-a simple trajectory feature, or a developer's first judgment is not enough to
-decide whether to rescue a failure or which arm to use. Evaluations should report
+a simple trajectory feature, or a developer's first judgment does not decide
+whether to rescue a failure or which arm to use. Evaluations should report
 budget-conditioned, per-arm, per-model outcomes.
 \end{quote}
 
@@ -76,9 +74,8 @@ budget-conditioned, per-arm, per-model outcomes.
   five-arm live protocol that holds the state fixed while changing the
   intervention.
 \item A budget dose-response on the same failure states from 5 to 60 continuation
-  steps. Retry resolves 2/10/24/40/44 states at the five caps; the curve
-  establishes remaining budget as a first-order state variable and locates its
-  saturation region.
+  steps. Retry resolves 2/10/24/40/44 states at the five caps; the curve locates
+  the point where additional steps stop paying off.
 \item A five-arm matrix on two models, with a second edit interface, that shows a
   model-dependent ranking: tool-switch for Flash, no-treatment for GLM, retry
   never best. The five-arm union adds five and three recoveries over the best
@@ -92,19 +89,13 @@ budget-conditioned, per-arm, per-model outcomes.
 \subsection{Research questions}
 
 \begin{itemize}
-\item \textbf{RQ1 (budget).} How does the remaining continuation budget change
-  recovery on the same failure state?
-\item \textbf{RQ2 (arm $\times$ model).} How do the five arms differ across models,
-  and is the best arm stable?
-\item \textbf{RQ3 (triage).} Do repository grouping, simple trajectory features, or
+\item RQ1 (budget). How does the remaining continuation budget change recovery on
+  the same failure state?
+\item RQ2 (arm $\times$ model). How do the five arms differ across models, and is
+  the best arm stable?
+\item RQ3 (triage). Do repository grouping, simple trajectory features, or
   developer judgment predict which failures are worth rescuing or which arm to
   use?
-\item \textbf{RQ4 (cost).} Which allocation strategy gives the most recoveries per
-  unit of API cost: a fixed arm, sequential escalation, or all arms?
+\item RQ4 (cost). Which allocation strategy returns the most recoveries per unit
+  of API cost: a fixed arm, sequential escalation, or all arms?
 \end{itemize}
-
-Section~2 positions the work. Section~3 describes the benchmark and protocol.
-Section~4 reports the budget experiment. Section~5 reports the five-arm matrix.
-Section~6 tests triage signals and human judgment. Section~7 turns the
-measurements into a cost-aware allocation policy. Section~8 states the scope and
-Section~9 concludes.

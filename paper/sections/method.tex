@@ -1,13 +1,12 @@
-\section{Benchmark and Protocol}
+\section{Benchmark and protocol}
 
 \subsection{Failure states}
 
-Our unit is a \textbf{failure state}: an instance-specific repository snapshot, a
-failed patch produced by an agent, the target tests, and the trajectory history
-that led to the failure. The same instance can contribute more than one state if
-different trajectories fail differently; in this paper each of the 48 states
-comes from a distinct instance. Repository and task family are analysis variables,
-not the unit of analysis.
+Our unit is a failure state: an instance-specific repository snapshot, a failed
+patch produced by an agent, the target tests, and the trajectory history that led
+to the failure. The same instance can contribute more than one state if different
+trajectories fail differently; in this paper each of the 48 states comes from a
+distinct instance. Repository and task family are analysis variables.
 
 We draw from the P3 corpus~\cite{swebench} of SWE-bench Verified trajectories:
 1,998 parseable SWE-agent trajectories over 500 instances, produced by four
@@ -18,12 +17,11 @@ and trajectories whose failed patch touches the dataset's \texttt{test\_patch}
 files; this avoids confounding recovery with a test-file modification.
 
 We run the SWE-bench harness~\cite{swebench} on each candidate failed patch and
-include a candidate only if the harness reports it \textbf{unresolved}. Of 80
-candidates, 32 were resolved by the harness and excluded; the remaining 48 form
-the benchmark (20 from the first 40 candidates, 28 from the second 40). The 48
-states cover astropy (11), django (23), matplotlib (8), and scikit-learn (6). The
-repository mix is recorded for every state and used as a grouping variable in
-Section~6.
+include a candidate when the harness reports it unresolved. Of 80 candidates, 32
+were resolved by the harness and excluded; the remaining 48 form the benchmark
+(20 from the first 40 candidates, 28 from the second 40). The 48 states cover
+astropy (11), django (23), matplotlib (8), and scikit-learn (6). The repository
+mix is recorded for every state and used as a grouping variable in Section~6.
 
 For each included instance we store a replayable manifest:
 \texttt{history.json} (P3 messages to the failure point),
@@ -36,82 +34,81 @@ For each included instance we store a replayable manifest:
 At run time the environment starts from the instance image, applies
 \texttt{test.patch}, and, except for rollback, applies \texttt{failed.patch}. The
 target tests fail at the start of every arm. The agent continues from that state;
-the environment is not a replay of logged actions. The final patch is filtered to
+the environment starts fresh from the image. The final patch is filtered to
 remove test-file changes before the harness runs.
 
 \subsection{Five interventions}
 
 All arms use the same live SWE-agent loop~\cite{sweagent}, the same model, and the
-same maximum step budget. Only the injected intervention differs.
+same maximum step budget. The injected intervention is the difference.
 
 \begin{itemize}
-\item \textbf{Retry.} The failed patch and the full history are in place, and the
-  model is asked to continue the task.
-\item \textbf{No-treatment.} The state and history are identical to retry; the only
-  prompt is \texttt{Continue.} This control isolates the effect of continuing from
-  the effect of an explicit intervention.
-\item \textbf{Rollback.} The working tree is reset to the base commit so the failed
-  patch is no longer applied; the agent starts again from the issue and the
-  repository image.
-\item \textbf{Context rewrite.} The accumulated history is replaced by a compressed
+\item Retry: the failed patch and the full history are in place, and the model is
+  asked to continue the task.
+\item No-treatment: the state and history are identical to retry; the prompt is
+  \texttt{Continue.} This control isolates the effect of continuing from the
+  effect of an explicit intervention.
+\item Rollback: the working tree is reset to the base commit so the failed patch
+  is no longer applied; the agent starts again from the issue and the repository
+  image.
+\item Context rewrite: the accumulated history is replaced by a compressed
   summary, and the agent continues from the failed state.
-\item \textbf{Tool-switch.} The edit interface is replaced
+\item Tool-switch: the edit interface is replaced
   (\texttt{edit\_replace} to \texttt{edit\_anthropic}) while the model, history,
   prompt, and step budget stay the same.
 \end{itemize}
 
-The five arms are single interventions, not combinations. We also run a second
-edit interface (\texttt{edit\_rewrite}) on both models as a robustness check on
-the tool-switch operationalization.
+The five arms are single interventions. We also run a second edit interface
+(\texttt{edit\_rewrite}) on both models as a sensitivity check on the tool-switch
+design.
 
 \subsection{Models and budget}
 
-The main matrix uses \textbf{DeepSeek-V4.1-Flash} through the DeepSeek API. The
-cross-model matrix uses \textbf{GLM-4.6} through the Zhipu OpenAI-compatible API.
-GLM is not in the default LiteLLM metadata, so we register it as a function-calling
-model before running; with that registration it uses native tool calls through the
-same SWE-agent loop. Both models run at temperature 0.8, with the same prompts and
-step budget.
+The main matrix uses DeepSeek-V4.1-Flash through the DeepSeek API. The cross-model
+matrix uses GLM-4.6 through the Zhipu OpenAI-compatible API. GLM is not in the
+default LiteLLM metadata, so we register it as a function-calling model before
+running; with that registration it uses native tool calls through the same
+SWE-agent loop. Both models run at temperature 0.8, with the same prompts and step
+budget.
 
-We also ran \textbf{Qwen3.5-35B-A3B-FP8} locally on an RTX 6000D as a
-capability-floor control. It resolved 0/48 under 10-step retry. Since all arms
-score zero for this model, we exclude it from the arm ranking and report it as a
-lower bound on model capability.
+We also ran Qwen3.5-35B-A3B-FP8 locally on an RTX 6000D as a capability-floor
+control. It resolved 0/48 under 10-step retry. Since all arms score zero for this
+model, we exclude it from the arm ranking and report it as a lower bound on model
+capability.
 
 The budget experiment holds the failure state and the retry arm fixed and varies
 the maximum number of continuation steps: 5, 10, 20, 40, and 60. The 10-step run
 is the default used in the five-arm matrix. The larger caps use the same prompts
 and state; only the cap changes. The agent starts from the same failed patch at
-every cap. The experiment therefore estimates the effect of additional
-continuation room, not the effect of failing later or earlier.
+every cap. The experiment estimates the effect of additional continuation room.
 
 \subsection{Outcome and harness}
 
-Every run ends with a patch, possibly empty, and is evaluated by the SWE-bench
-5.0.2 harness on the instance image. A run is \textbf{resolved} only if the harness
-reports all FAIL\_TO\_PASS tests passing and no PASS\_TO\_PASS regressions. An
-empty patch is recorded as \texttt{empty}, and a harness error is recorded
-separately. We do not use an in-container pytest result as the final outcome,
-because test-patch application and test selection differ from the harness.
+Every run ends with a patch, possibly empty, and the SWE-bench 5.0.2 harness
+evaluates it on the instance image. A run is resolved when the harness reports all
+FAIL\_TO\_PASS tests passing and no PASS\_TO\_PASS regressions. An empty patch is
+recorded as \texttt{empty}, and a harness error is recorded separately. The
+harness decides the final outcome; an in-container pytest pass is not the final
+label because test-patch application and test selection differ.
 
 \subsection{Metrics}
 
 For each arm we report resolved, unresolved, empty, and error counts, and raw
-$\delta$ = resolved / 48. Empty patches are arm failures: a rollback that produces
-no edit is a real outcome of that arm. Conditional $\delta$ (resolved / non-empty)
-is a secondary diagnostic, because conditioning on a non-empty patch selects on a
-post-treatment variable.
+$\delta$ = resolved / 48. Empty patches count as arm failures: a rollback that
+produces no edit is a real outcome of that arm. Conditional $\delta$ (resolved /
+non-empty) is a secondary diagnostic, because conditioning on a non-empty patch
+selects on a post-treatment variable.
 
-For the budget experiment we report resolved counts and rates at each step cap.
-For the human study we report AUC of the probability judgment against the harness
-outcome, rescue accuracy, precision, recall, F1, first-arm correctness (chosen arm
-resolved, or \texttt{give up} when no arm resolves), Brier score, confidence, and
-pairwise agreement. Confidence intervals are clustered by participant.
+The budget experiment reports resolved counts and rates at each step cap. The
+human study reports AUC of the probability judgment against the harness outcome,
+rescue accuracy, precision, recall, F1, first-arm correctness (chosen arm resolved,
+or \texttt{give up} when no arm resolves), Brier score, confidence, and pairwise
+agreement. Confidence intervals are clustered by participant.
 
 \subsection{Artifact}
 
-The benchmark ships as per-instance directories with history, patches, problem
-statement, replay config, and metadata. The runner is a manifest-driven SWE-agent
+The benchmark is distributed as per-instance directories with history, patches,
+problem statement, replay config, and metadata. The runner is a manifest-driven SWE-agent
 loop. The paper reports model names, step budgets, temperature, and harness
 version. API keys and participant identities are not included. The human-eval
 package contains the case file, questionnaire, blank response template, anonymized
@@ -119,3 +116,4 @@ responses, and analysis script; the provenance file records the collection date
 and the PI's attestation. The artifact is available at
 \url{https://anonymous.4open.science/r/artifact-p6-D5AB/}, subject to the licenses
 of the upstream repositories and datasets.
+

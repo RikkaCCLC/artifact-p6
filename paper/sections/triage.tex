@@ -1,9 +1,9 @@
-﻿\section{Why Calibration Beats Intuition}
+\section{Why calibration beats intuition}
 
-The budget and arm results make a practical shortcut tempting: predict, before
-spending the budget, which failures are worth rescuing and which arm to use. We
-test the three obvious candidates: repository or task family, simple trajectory
-features, and developer judgment. None produces a deployable triage rule.
+The budget and arm results make a shortcut tempting: predict, before spending the
+budget, which failures are worth rescuing and which arm to use. We test the three
+obvious candidates: repository or task family, simple trajectory features, and
+developer judgment. None supports a deployable triage rule.
 
 \subsection{Repository and trajectory features}
 
@@ -13,21 +13,21 @@ astropy in 2 of 11. The spread is larger than any trajectory feature we measured
 and it fits the intuition that task family and repository conventions affect
 recoverability.
 
-The grouping does not become a decision rule. The cells contain 6--23 states, the
-repositories differ in task difficulty and test structure, and the grouping is
-observed after the outcome. A rule such as ``prioritize scikit-learn'' would fit
-six cases and would not transfer to another benchmark. Repository is a confounder
-to control for, not a deployable allocation rule.
+The grouping stays descriptive. The cells contain 6 to 23 states, the repositories
+differ in task difficulty and test structure, and the grouping is observed after
+the outcome. A rule such as ``prioritize scikit-learn'' would fit six cases and
+would not transfer to another benchmark. Repository is a confounder to control
+for; allocation needs a variable that can be changed before the run.
 
 Table~\ref{tab:triage} reports the trajectory features. History length,
 failed-patch size, number of files touched, FAIL\_TO\_PASS count, problem-statement
 length, and simple counts of test, edit, and read mentions have AUCs between 0.31
 and 0.50. A threshold rule from an earlier exploration reached a leave-one-out F1
-of about 0.60 with precision around 0.50, which rescues many recoverable and many
-non-recoverable cases. We treat it as a diagnostic rather than a rule.
+of about 0.60 with precision around 0.50, rescuing many recoverable and many
+non-recoverable cases. We treat it as a diagnostic.
 
 The features describe the shape of the failed attempt: how long the history is,
-how large the patch is. They do not describe the remaining opportunity: how much
+how large the patch is. They say little about the remaining opportunity: how much
 budget is left, or how close the agent is to a passing test. Section~4 shows that
 the latter is the stronger variable. A predictor built on the former measures the
 wrong state.
@@ -38,8 +38,8 @@ We asked 15 anonymous participants to judge 30 balanced cases: 15 states that at
 least one arm resolves and 15 that no arm resolves. Each participant saw the
 repository, issue text, failed patch, and changed files, and answered five
 questions: whether the failure is worth rescuing, which arm to try first, the
-probability of recovery (0--100), the minimum additional steps (0--40), and
-confidence (1--5). Labels were hidden and cases were shuffled. Participants span
+probability of recovery (0 to 100), the minimum additional steps (0 to 40), and
+confidence (1 to 5). Labels were hidden and cases were shuffled. Participants span
 backend (4), ML/algorithm (4), test/DevOps (4), research (3), and other technical
 roles (3); 11 have more than three years of programming experience, 12 use an AI
 coding tool at least weekly, and 8 have maintained an open-source repository or
@@ -52,28 +52,25 @@ always say ``rescue,'' catching nearly all recoverable cases and also labeling m
 non-recoverable cases as worth rescuing. The F1 of 0.675 reflects that optimistic
 threshold.
 
-Arm choice is close to chance. First-arm correctness is 0.262 (95\% CI [0.233,
-0.289]) against the 20\% chance of picking one of five arms at random. The best
-single arm on Flash resolves 29.2\%, so the participants' arm choices are also
-below the best fixed arm's success rate. Average confidence is 3.58/5,
-participants are not flagging their own uncertainty.
+First-arm correctness is 0.262 (95\% CI [0.233, 0.289]) against the 20\% chance of
+picking one of five arms at random. The best single arm on Flash resolves 29.2\%,
+so the participants' arm choices also fall below the best fixed arm's success
+rate. Average confidence is 3.58/5; participants are not flagging their own
+uncertainty.
 
 Participants agree with each other: pairwise agreement on the rescue decision is
-0.931. The agreement is on an optimistic threshold, not on the truth. This is the
-pattern of a plausible but unvalidated heuristic: everyone applies the same ``try
-to save it'' prior, and the prior is wrong for about half of the balanced set.
+0.931. Their shared prior is optimistic; the same ``try to save it'' rule appears
+across participants, and it is wrong for about half of the balanced set.
 
 \subsection{What the evidence implies}
 
-The task is genuinely difficult. The same failure state can be resolved by one
-arm and not another, and the best arm changes with the model. A participant
-looking at a failed patch cannot see the model's future sampling trajectory or the
-harness's test selection. Neither a simple feature nor a human prior substitutes
-for running the arm and checking the outcome.
+The task is hard: the same failure state can be resolved by one arm and not
+another, and the best arm changes with the model. A participant looking at a
+failed patch cannot see the model's future sampling trajectory or the harness's
+test selection. A simple feature and a human prior both fall short of running the
+arm and checking the outcome.
 
-That is why the actionable variables are budget and arm. If a reliable triage
-signal existed, it would replace part of the calibration cost. The data say the
-obvious signals do not. The practical path is to calibrate the arm on a small
-harness-verified set and then spend budget on that arm, rather than to rank
-failure categories or trust a first judgment.
-
+That is why the actionable variables are budget and arm. A reliable triage signal
+would replace part of the calibration cost. The data show that the obvious signals
+do not. The practical path is to calibrate the arm on a small harness-verified set
+and then spend budget on that arm.

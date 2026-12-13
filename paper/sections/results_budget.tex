@@ -1,41 +1,40 @@
-\section{The Budget Is the State}
+\section{The budget is the state}
 
-We first hold the failure state and the retry arm fixed and vary only the
-remaining continuation budget. The same 48 harness-confirmed failure states run
-with a cap of 5, 10, 20, 40, and 60 steps. Every run starts from the same failed
-patch and test patch, and the harness decides the outcome.
+We fix the failure state and the retry arm, then vary the remaining continuation
+budget. The same 48 harness-confirmed states run with a cap of 5, 10, 20, 40, and
+60 steps. Every run starts from the same failed patch and test patch, and the
+harness decides the outcome.
 
 \subsection{Dose-response and saturation}
 
 Figure~\ref{fig:budget} shows the result. With 5 steps, 2 of 48 failures are
 resolved (4.2\%). With 10 steps, 10 are resolved (20.8\%); with 20 steps, 24
 (50.0\%); with 40 steps, 40 (83.3\%); with 60 steps, 44 (91.7\%). The curve is
-monotone and approaches saturation at 60 steps.
+monotone and close to its ceiling at 60 steps.
 
 The absolute gains are +8 resolved from 5 to 10 steps, +14 from 10 to 20, +16
-from 20 to 40, and +4 from 40 to 60. In per-step terms the marginal return falls
-from about 1.6 resolved per 5 steps at the low end to 1.4, 0.8, and 0.33 at the
-higher caps. The 60-step run leaves two failures unresolved
-(\texttt{astropy-13398}, \texttt{django-11734}) and two with empty patches
-(\texttt{matplotlib-20488}, \texttt{matplotlib-20826}). Those four states are
-where additional steps did not produce a patch the harness accepts.
+from 20 to 40, and +4 from 40 to 60. In per-step terms the return falls from about
+1.6 resolved per 5 steps at the low end to 1.4, 0.8, and 0.33 at the higher caps.
+The 60-step run leaves two failures unresolved (\texttt{astropy-13398},
+\texttt{django-11734}) and two with empty patches (\texttt{matplotlib-20488},
+\texttt{matplotlib-20826}). Those four states are where additional steps did not
+produce a patch the harness accepts.
 
-The curve makes the remaining budget a first-order state variable. A recovery
-rate measured at one cap is not a property of the failure category; the same
-state moves from 4.2\% to 91.7\% resolved without any relabeling of failure type.
-The ceiling is also visible: the last 20 steps add four recoveries, so the
-practical question becomes how much budget to spend, not whether to spend any.
+The same state moves from 4.2\% to 91.7\% resolved without a change in failure
+category. A recovery rate measured at one cap would mix states whose outcomes
+differ by a factor of 20. The last 20 steps add four recoveries, so the practical
+question becomes how much budget to spend, not whether to spend any.
 
 \subsection{Instance-level movement}
 
-The aggregate curve is not driven by a few easy instances. Comparing the 10- and
+The aggregate curve comes from changes across the set. Comparing the 10- and
 20-step runs, 15 failure states move from unresolved to resolved, while one
 (\texttt{astropy-14995}) moves in the opposite direction. The new recoveries span
 all four repositories, including states that were unresolved under every 10-step
-arm. The same state can be rescued when the agent is allowed to continue, rather
-than the 20-step run sampling a different set of instances.
+arm. The same state can be rescued when the agent is allowed to continue; the 20-step
+run adds recoveries on the same instances.
 
 The 60-step result also sets up the arm experiment. Budget raises the ceiling on
-retry, and it leaves four states where retry does not produce an acceptable
-patch. The next question is whether a different intervention reaches states that
-retry does not, and whether that answer is stable across models.
+retry and leaves four states where retry does not produce an acceptable patch. The
+next question is whether another intervention reaches states that retry does not,
+and whether that answer is stable across models.
