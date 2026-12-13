@@ -35,7 +35,7 @@ def main():
     base = pathlib.Path(args.dir)
     case_map = json.loads((base.parent / "case_map.json").read_text(encoding="utf-8"))
     rows = []
-    for f in sorted(base.glob("*.csv")):
+    for f in sorted(base.glob("Anonymous_*.csv")):
         df = pd.read_csv(f)
         df = df[df["worth_rescuing_yes_no"].astype(str).str.strip().ne("")].copy()
         if df.empty:
@@ -75,7 +75,9 @@ def main():
         f"- rescue precision: {prec:.3f}",
         f"- rescue recall: {rec:.3f}",
         f"- rescue F1: {f1:.3f}",
-        f"- first-arm correctness: {df.arm_ok.mean():.3f}",
+        f"- first-arm correctness (all): {df.arm_ok.mean():.3f}",
+        f"- first-arm correctness (rescue cases): {df.loc[df.rescue == 1, 'arm_ok'].mean():.3f}",
+        f"- rescue cases: {int((df.rescue == 1).sum())}",
         f"- Brier: {np.nanmean((p / 100 - y) ** 2):.3f}",
     ]
     print("\n".join(out))
