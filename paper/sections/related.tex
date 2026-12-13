@@ -1,124 +1,87 @@
 \section{Background and Related Work}
 
-\subsection{Repository-level coding agents and harness evaluation}
+\subsection{Harness-based coding agents}
 
-SWE-bench~\cite{swebench} and its Verified subset frame repository-level issue resolution as a
-patch-generation task: an agent receives an issue and a repository snapshot, and
-the produced patch is judged by hidden tests. SWE-agent~\cite{sweagent} provides a common
-scaffold---file viewer, search, edit commands, and a submission loop---and the
-SWE-bench harness applies the dataset test patch and decides resolved/unresolved.
-This harness-based outcome is the ground truth in our paper. We do not use an
-in-container pytest result as the final label, because test selection, test-patch
-application, and regression checks differ from the harness; a local pass can
-coincide with a harness failure.
+SWE-bench~\cite{swebench} and its Verified subset frame repository-level issue
+resolution as patch generation: an agent receives an issue and a repository
+snapshot, and hidden tests judge the produced patch. SWE-agent~\cite{sweagent}
+provides a common scaffold with file viewing, search, edit commands, and a
+submission loop. The SWE-bench harness applies the dataset test patch and decides
+resolved or unresolved. That harness decision is the outcome in this paper. A
+local pytest pass can differ from the harness because test selection, test-patch
+application, and regression checks differ, so the harness is the final label.
 
-Our work is complementary to agent and scaffold research. We do not propose a new
-agent architecture or a new repair model. We take an existing scaffold and an
-existing harness, and ask what happens \textbf{after} a failure: which intervention
-helps, how much budget is needed, and whether the answer is stable across models.
-The benchmark we build is therefore a measurement artifact, not a leaderboard
-entry.
+Our work is complementary to agent and scaffold research. We take an existing
+scaffold and an existing harness and measure what happens after a failure. The
+benchmark is a measurement artifact: it fixes the failure state so that
+interventions and budgets can be compared on the same starting point.
 
-\subsection{Failure recovery and intervention studies}
+\subsection{Recovery interventions and controls}
 
-A growing body of work reports that failed agent runs can sometimes be recovered.
-PROBE~\cite{probe} studies a recovery intervention package and reports an aggregate recovery
-rate of about 21.79\% over 257 cases across three benchmarks; its analysis is
-primarily aggregate and per-category. Wink~\cite{wink} reports a much higher single-
-intervention recovery rate (about 90.93\%) in production traffic, where the
-intervention, the workload, and the failure distribution differ from a benchmark
-setting. PAGENT~\cite{pagent} reports about 34.56\% recovery on a type-related failure class
-using a category-specific repairer. Dual-State~\cite{dualstate} reports an asymmetry between
-test-generation and patch-generation states (37.5\% vs 0\% in its 99 instance-arm
-pairs), and REALM~\cite{realm} finds that context replacement recovers fewer than 10\% of
-failures while 58--74\% remain failing, pointing to a capability ceiling.
+Several studies report that failed agent runs can be recovered.
+PROBE~\cite{probe} studies a recovery package and reports an aggregate recovery
+rate of about 21.79\% over 257 cases across three benchmarks. Wink~\cite{wink}
+reports about 90.93\% recovery in production traffic, where the workload and
+failure distribution differ from a benchmark. PAGENT~\cite{pagent} reports about
+34.56\% recovery on a type-related failure class with a category-specific
+repairer. Dual-State~\cite{dualstate} reports an asymmetry between test-generation
+and patch-generation states (37.5\% vs 0\% across 99 instance-arm pairs).
+REALM~\cite{realm} finds that context replacement recovers fewer than 10\% of
+failed trajectories, with 58--74\% still failing, which points to a capability
+ceiling.
 
-These studies establish that recovery is possible and that it varies. They do not
-answer the question we ask, because they typically vary one intervention at a
-time, report a single aggregate or category-level rate, and do not manipulate the
-remaining budget on the same failure state. A category-specific repairer such as
-PAGENT, for example, confounds the category with the tool: its 34.56\% could be a
-property of the class or a property of the repairer. Our five-arm design holds the
-state fixed and varies the intervention, and our budget experiment holds the arm
-fixed and varies the remaining steps. This is what allows us to separate "which
-arm" from "how much room" from "which failure category."
+These studies establish that recovery is possible and that it varies. They vary
+one intervention at a time or report an aggregate or category-level rate, and
+they do not manipulate the remaining budget on the same failure state. A
+category-specific repairer such as PAGENT confounds the category with the tool:
+its 34.56\% can be a property of the class or of the repairer. Our five-arm design
+holds the state fixed and varies the intervention; our budget experiment holds
+the arm fixed and varies the remaining steps. That separates which arm from how
+much room and from which failure category.
 
-A second difference is the control. Many recovery studies compare an intervention
-to the original run, but not to a no-treatment continuation. Without that control,
-an improvement can be attributed to the intervention when it is simply the effect
-of continuing. We include a no-treatment arm that receives the same state and
-history and only a \texttt{Continue.} prompt. In our data, no-treatment is not a straw
-man: it is the best arm on GLM and the second-best on Flash. Any claim that an
-intervention "works" has to beat this control, not just the original failure.
+The control matters as much as the arm. Many recovery studies compare an
+intervention to the original run, without a no-treatment continuation. An
+improvement can then be attributed to the intervention when it is the effect of
+continuing. We include a no-treatment arm that receives the same state and
+history and only a \texttt{Continue.} prompt. In our data, no-treatment is the
+best arm on GLM and the second-best on Flash. An intervention claim has to beat
+that control, not just the original failure.
 
-A third difference is live continuation versus replay. Our protocol is live:
-the model is called at every step, the environment is reset from the image, and
-the final patch is produced by the current run rather than copied from a log. The
-cost is that runs are stochastic and expensive; the benefit is that the measured
+We run live continuations. The model is called at every step, the environment is
+reset from the image, and the final patch comes from the current run rather than
+from a logged action sequence. Runs are stochastic and expensive, and the measured
 outcome is the outcome of the intervention we actually applied.
 
-\subsection{Triage, prediction, and cost-aware allocation}
+\subsection{Triage, human judgment, and positioning}
 
 A separate line of work predicts failure or success before or during a run:
 trajectory classifiers, early-warning signals, and instance-difficulty models.
-Most of these predict \textbf{whether a run will succeed}, not **whether a failed run
-is worth rescuing**, and they are usually trained on features that are unavailable
-at the failure point (e.g., the final outcome) or that are model-specific.
+Most predict whether a run will succeed, not whether a failed run is worth
+rescuing, and they often use features unavailable at the failure point or features
+specific to one model. We test whether repository or task family and simple,
+pre-intervention trajectory features can predict recovery on a balanced set of 48
+failures. Repository is a strong grouping variable, but the cells are small and
+confounded with task difficulty; simple features have AUCs around 0.31--0.50. The
+result is not a triage classifier. It is evidence that the obvious observables
+are insufficient and that the actionable variables are budget and arm.
 
-Our negative result is related but distinct. We test whether repository/task
-family and simple, pre-intervention trajectory features can predict recovery on a
-balanced set of 48 failures. Repository is a strong grouping variable, but the
-cells are small and confounded with task difficulty; simple features have AUCs
-around 0.4--0.5. We therefore do not claim a triage classifier. We claim that the
-obvious observables are not enough, and that the actionable variables are budget
-and arm. This connects to cost-aware scheduling work: if recovery is a function
-of budget and arm, the allocation problem is not "which category" but "how much
-budget on which arm, for which instance."
+Human oversight of agent outputs is imperfect: reviewers can over-accept
+plausible patches and can be anchored by an agent's explanation. Most human
+studies of coding agents focus on productivity, trust, or review behavior. Our
+questionnaire asks participants to choose among post-failure interventions on
+harness-verified states. The result is not that developers are careless, since
+pairwise agreement is high. It is that they are consistently optimistic and poor
+at arm selection. That is an argument for harness-verified outcomes and
+decision support, not for replacing developers with a classifier.
 
-\subsection{Human judgment and agent evaluation}
+Table~\ref{tab:positioning} summarizes the positioning. Prior work varies the
+intervention or the category but not the remaining budget on the same state, and
+rarely compares five arms with a no-treatment control on the same failures across
+models. Our contribution is the combination: a controlled failure-state benchmark,
+a five-arm live protocol, a budget dose-response, and a calibration-first
+allocation policy that includes human judgment.
 
-Human oversight of agent outputs is known to be imperfect: reviewers can be
-overconfident, can over-accept plausible patches, and can be anchored by the
-agent's explanation. Most human studies of coding agents focus on productivity,
-trust, or review behavior; we are not aware of a study that asks developers to
-choose among post-failure interventions on harness-verified states. Our
-questionnaire is a first step in that direction. The result is not that
-developers are careless---pairwise agreement is high---but that they are consistently
-optimistic and poor at arm selection. This is an argument for harness-verified
-outcomes and for decision support, not for replacing developers with a classifier.
-
-\subsection{Positioning}
-
-The table is deliberately coarse; the point is the missing column. Prior work
-varies the intervention or the category, but not the remaining budget on the same
-state, and rarely compares five arms with a no-treatment control on the same
-failures across models. Our contribution is the combination: a controlled
-failure-state benchmark, a five-arm live protocol, a budget dose-response, and a
-negative triage result that includes human judgment.
-
-We do not run PROBE, Wink, or PAGENT as head-to-head baselines. They are complete
+We compare protocols rather than systems. PROBE, Wink, and PAGENT are complete
 systems with different interfaces, intervention granularity, and data; a direct
 comparison on our 48 states would confound the system with the arm. The
-positioning table is therefore conceptual, not a leaderboard.
-
-\begin{table*}[t]
-\centering
-\scriptsize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{llllll}
-\toprule
-Work & Unit & Intervention & Budget & Models & Outcome \\
-\midrule
-PROBE & cases & one package & fixed & 1 & harness \\
-Wink & production & self-intervention & fixed & prod. & production \\
-PAGENT & type class & type repairer & fixed & 1 & harness \\
-Dual-State & 99 pairs & test vs.\ patch & fixed & 1 & harness \\
-REALM & 420 failed & context replacement & fixed & 2 & oracle \\
-\textbf{Ours} & \textbf{48 states} & \textbf{five arms} & \textbf{5/10/20/40} & \textbf{2 + human} & \textbf{harness} \\
-\bottomrule
-\end{tabular}
-\caption{Positioning. The missing column in prior work is a budget manipulation
-on the same failure state; the missing comparison is five arms with a
-no-treatment control across models.}
-\label{tab:positioning}
-\end{table*}
+positioning table is conceptual, not a leaderboard.

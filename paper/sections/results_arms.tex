@@ -1,0 +1,79 @@
+\section{Five Arms, Two Models}
+
+The budget experiment fixes the arm to retry. The second question is whether the
+arm itself matters, and whether the answer is stable across models. We run five
+arms on the same 48 states: retry, no-treatment, rollback, context rewrite, and
+tool-switch. Each arm is a live continuation from the same failed patch. We run
+the full matrix on DeepSeek-V4.1-Flash and GLM-4.6.
+
+\subsection{Flash}
+
+Table~\ref{tab:flash} reports the Flash matrix. Tool-switch is the best arm with
+14 resolved (29.2\%), followed by no-treatment with 12 (25.0\%) and retry with 10
+(20.8\%). The Wilson 95\% intervals are 18.2--43.2\%, 14.9--38.8\%, and
+11.7--34.3\%. Rollback resolves 4 (8.3\%) and context rewrite 1 (2.1\%). The
+five-arm union is 19/48 (39.6\%).
+
+A second edit interface (\texttt{edit\_rewrite}) resolves 11/48 on Flash (22.9\%)
+and 0/48 on GLM. The direction of the tool effect therefore depends on the model
+and on the interface, not on the label ``tool-switch.''
+
+The ordering changes the default. Retry, the usual first move in an agent loop,
+is not the best arm and not the second-best. No-treatment, which only appends
+\texttt{Continue.} and injects no strategy, beats retry. Tool-switch, which
+changes the edit interface without changing the sampling temperature or the
+history, is the strongest arm on this model.
+
+\subsection{GLM-4.6}
+
+Table~\ref{tab:glm} reports the same matrix for GLM-4.6. No-treatment is best with
+10 resolved (20.8\%), followed by tool-switch with 6 (12.5\%), retry and rollback
+with 5 each (10.4\%), and context rewrite with 3 (6.3\%). The five-arm union is
+13/48 (27.1\%). Wilson intervals are 11.7--34.3\% for no-treatment, 5.9--24.7\%
+for tool-switch, 4.5--22.2\% for retry and rollback, and 2.1--16.8\% for rewrite.
+
+Two facts are stable across the models. Retry is never the best arm. Rollback and
+rewrite produce few recoveries: rollback resolves 4/48 on Flash and 5/48 on GLM,
+rewrite 1/48 and 3/48. The best arm changes: tool-switch on Flash, no-treatment on
+GLM.
+
+\subsection{No universal best arm}
+
+The model-dependent ranking is the central result of the arm experiment. A paper
+that reports one best intervention without naming the model would fit one stack.
+In our data, the arm that is best on Flash (tool-switch) is second on GLM, and the
+arm that is best on GLM (no-treatment) is second on Flash. Figure~\ref{fig:arms}
+shows six failure states across the five Flash arms.
+\texttt{astropy-13236} is resolved only by tool-switch, \texttt{astropy-14508}
+only by no-treatment, \texttt{astropy-14995} only by retry, and
+\texttt{django-11451} by all five. The union is larger than any single arm because
+these cases are complementary, and the complementarity is sparse: tool-switch
+contributes four unique recoveries on Flash, no-treatment three, and retry one.
+On GLM, no-treatment contributes four unique recoveries, rewrite one, and
+tool-switch one.
+
+\subsection{What the arms reveal}
+
+The low-recovery arms produce different behavior, which matters for the cost
+analysis. Rollback produces empty patches on 42/48 Flash runs and 41/48 GLM runs:
+after resetting to the base commit, the agent usually inspects the repository and
+stops without editing. The conditional resolve rate among the few non-empty
+rollback patches is 4/6 on Flash and 5/7 on GLM, a selection effect rather than
+evidence that rollback is a strong arm. The empty patch is the dominant outcome of
+that arm.
+
+Context rewrite produces non-empty patches in most runs (44/48 Flash, 45/48 GLM)
+and almost none pass the harness (1 and 3 resolved). The model edits, but the
+edits are wrong after the history is compressed. Tool-switch sits between these
+extremes: it changes the edit interface and produces both more non-empty patches
+and more resolved patches than retry on Flash, while on GLM it trails
+no-treatment.
+
+\subsection{Union and cost}
+
+The five-arm union is 19/48 on Flash and 13/48 on GLM. Relative to the best single
+arm, the union adds five recoveries on Flash (14 to 19) and three on GLM (10 to
+13), at roughly five times the arm cost. The best single arm already captures most
+of the recoverable set; the remaining unique recoveries are few and unevenly
+distributed. That pattern is the empirical basis for the allocation analysis in
+Section~7.
