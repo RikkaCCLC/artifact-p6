@@ -3,7 +3,7 @@
 This package contains the failure-state benchmark, intervention runner, result
 reports, paper figures/tables, and the anonymized human-evaluation materials for:
 
-> *The Budget Is the State: Measuring Recoverability of Failed Coding Agents*
+> *The Budget Is the State: Recoverability of Failed Coding Agents under Five Interventions*
 
 ## Contents
 
@@ -14,7 +14,8 @@ reports/                  per-arm harness reports (Flash / GLM / budget)
 code/                     runner + analysis scripts
 human_eval/               cases, participant prompt, response template,
                           anonymized response CSVs, public provenance, ANALYSIS.md
-paper/                    main_full.pdf, figures, tables, section sources
+paper/                    main_full.pdf (ACM), main_icsme.pdf (ICSME), figures,
+                          tables, section sources
 README.md
 ```
 

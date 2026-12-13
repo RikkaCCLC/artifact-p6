@@ -1,0 +1,85 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{textcomp}
+
+\graphicspath{{figures/}}
+\setlength{\emergencystretch}{2em}
+
+\begin{document}
+
+\title{The Budget Is the State: Recoverability of Failed Coding Agents under Five Interventions}
+
+\author{\IEEEauthorblockN{Anonymous Author(s)}\\
+\IEEEauthorblockA{Anonymous Institution}}
+
+\maketitle
+
+\begin{abstract}
+A failed coding agent leaves a state that can still be recovered. The same
+unresolved issue can pass after a different intervention, a different model, or
+more continuation steps. We build a controlled benchmark of 48 failure states that
+the SWE-bench harness confirms unresolved and run five live interventions on every
+state: retry, no-treatment, rollback, context rewrite, and tool-switch. We vary the
+retry budget from 5 to 60 steps on the same states and repeat the five-arm matrix
+on DeepSeek-V4.1-Flash and GLM-4.6. Budget moves the result most: the resolved rate
+rises from 4.2\% at 5 steps to 91.7\% at 60 steps and levels off near the end. The
+best arm depends on the model. Tool-switch wins on Flash and no-treatment wins on
+GLM; retry is never the best arm. A second edit interface shows that tool choice
+depends on both the model and the interface. Repository grouping, trajectory
+features, and 15 participants' judgments do not support a reliable triage rule:
+first-arm correctness is 26.2\% against a 20\% chance baseline. A cost-aware
+analysis shows that the best single arm returns more resolved per unit than
+sequential escalation or running all five arms. Recovery evaluation and allocation
+should therefore condition on budget, arm, and model rather than follow a failure
+label or a retry default.
+\end{abstract}
+
+\begin{IEEEkeywords}
+failure recovery, coding agents, empirical software engineering, SWE-bench, triage
+\end{IEEEkeywords}
+
+\input{sections/intro}
+\input{sections/related}
+\input{sections/method}
+\input{tables/table_positioning.tex}
+\input{tables/table_benchmark.tex}
+
+\input{sections/results_budget}
+\input{sections/results_arms}
+\input{tables/table_flash.tex}
+\input{tables/table_glm.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig2_budget.pdf}
+  \caption{The same 48 failure states under retry budgets from 5 to 60 steps.
+  The resolved count rises from 2 to 44.}
+  \label{fig:budget}
+\end{figure}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig1_arm_matrix.pdf}
+  \caption{Six failure states across the five Flash arms. R/U/E denote
+  resolved/unresolved/empty.}
+  \label{fig:arms}
+\end{figure}
+
+\input{sections/triage}
+\input{tables/table_triage.tex}
+
+\input{tables/table_policy.tex}
+\input{tables/table_calibration.tex}
+\input{sections/cost}
+
+\input{sections/scope_conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
