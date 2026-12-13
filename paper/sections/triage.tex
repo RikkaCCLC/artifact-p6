@@ -37,13 +37,13 @@ wrong state.
 We asked 15 anonymous participants to judge 30 balanced cases: 15 states that at
 least one arm resolves and 15 that no arm resolves. Each participant saw the
 repository, issue text, failed patch, and changed files, and answered five
-questions: whether the failure is worth rescuing, which arm to try first, the
-probability of recovery (0 to 100), the minimum additional steps (0 to 40), and
-confidence (1 to 5). Labels were hidden and cases were shuffled. Participants span
-backend (4), ML/algorithm (4), test/DevOps (4), research (3), and other technical
-roles (3); 11 have more than three years of programming experience, 12 use an AI
-coding tool at least weekly, and 8 have maintained an open-source repository or
-handled issues.
+questions: whether the failure is worth rescuing, which first intervention to try
+(retry, rollback, context rewrite, no-treatment, or give up), the probability of
+recovery (0 to 100), the minimum additional steps (0 to 40), and confidence (1 to
+5). Labels were hidden and cases were shuffled. Participants span backend (4),
+ML/algorithm (4), test/DevOps (4), research (3), and other technical roles (3); 11
+have more than three years of programming experience, 12 use an AI coding tool at
+least weekly, and 8 have maintained an open-source repository or handled issues.
 
 Table~\ref{tab:triage} reports the aggregate result. The probability judgment has
 AUC 0.589 (95\% CI [0.571, 0.612] by participant-clustered bootstrap). Rescue
@@ -53,10 +53,10 @@ non-recoverable cases as worth rescuing. The F1 of 0.675 reflects that optimisti
 threshold.
 
 First-arm correctness is 0.262 (95\% CI [0.233, 0.289]) against the 20\% chance of
-picking one of five arms at random. The best single arm on Flash resolves 29.2\%,
-so the participants' arm choices also fall below the best fixed arm's success
-rate. Average confidence is 3.58/5; participants are not flagging their own
-uncertainty.
+picking one of five options at random. The best option available to participants
+is no-treatment, which resolves 25.0\% on Flash; 26.2\% is close to that fixed
+arm's success rate. Average confidence is 3.58/5; participants are not flagging
+their own uncertainty.
 
 Participants agree with each other: pairwise agreement on the rescue decision is
 0.931. Their shared prior is optimistic; the same ``try to save it'' rule appears
