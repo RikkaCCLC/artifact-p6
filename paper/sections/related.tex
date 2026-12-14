@@ -11,7 +11,12 @@ compete on SWE-bench; AutoCodeRover~\cite{autocoderover} and
 OpenHands~\cite{openhands} explore repository analysis and generalist agent
 platforms. ReAct~\cite{react}, AgentBench~\cite{agentbench}, and
 WebArena~\cite{webarena} study reasoning-acting loops and agent evaluation
-environments. The SWE-bench harness applies the dataset test patch and decides
+environments. CodeAct~\cite{codeact} uses executable code as actions;
+AutoGen~\cite{autogen}, MetaGPT~\cite{metagpt}, and ChatDev~\cite{chatdev}
+coordinate multiple agents. Code benchmarks such as HumanEval~\cite{humaneval}
+and MBPP~\cite{mbpp}, and interactive benchmarks such as
+OSWorld~\cite{osworld} and $\tau$-bench~\cite{taubench}, measure other parts of
+the agent problem. The SWE-bench harness applies the dataset test patch and decides
 resolved or unresolved. That harness decision is the outcome in this paper. A
 local pytest pass can differ from the harness because test selection, test-patch
 application, and regression checks differ, so the harness is the final label.
@@ -37,9 +42,9 @@ ceiling.
 
 Self-correction methods such as Reflexion~\cite{reflexion},
 Self-Refine~\cite{selfrefine}, and Self-Debug~\cite{selfdebug} ask a model to
-revise after feedback. They act on generated code or reasoning traces; our
-interventions start from a harness-confirmed failure state and are evaluated by
-the same harness. Sampling-based retry is related to
+revise after feedback. CRITIC~\cite{critic} adds tool-interactive critique. They
+act on generated code or reasoning traces; our interventions start from a
+harness-confirmed failure state and are evaluated by the same harness. Sampling-based retry is related to
 self-consistency~\cite{selfconsistency}, which aggregates multiple reasoning
 samples; our budget experiment varies the number of continuation steps for one
 sample.
