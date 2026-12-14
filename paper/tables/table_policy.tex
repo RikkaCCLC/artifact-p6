@@ -1,7 +1,7 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
-\small
-\setlength{\tabcolsep}{5pt}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{llrrr}
 \toprule
 Model & Policy & Resolved & Cost units & Resolved/unit \\
@@ -20,4 +20,4 @@ GLM & All five 10-step arms & 13 & 240 & 0.054 \\
 \end{tabular}
 \caption{Cost-aware allocation. One cost unit is one 10-step continuation on one failure state. A full 48-state arm costs 48 units; 20/40/60-step retry costs 96/192/288. Counts are raw, and empty patches count as failures.}
 \label{tab:policy}
-\end{table*}
+\end{table}

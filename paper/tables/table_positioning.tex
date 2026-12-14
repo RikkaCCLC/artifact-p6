@@ -1,22 +1,21 @@
-\begin{table*}[t]
+\begin{table}[t]
 \centering
-\scriptsize
+\footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{llllll}
+\begin{tabular}{llll}
 \toprule
-Work & Unit & Intervention & Budget & Models & Outcome \\
+Work & Intervention & Budget & Outcome \\
 \midrule
-PROBE & cases & one package & fixed & 1 & harness \\
-Wink & production & self-intervention & fixed & prod. & production \\
-PAGENT & type class & type repairer & fixed & 1 & harness \\
-Dual-State & 99 pairs & test vs.\ patch & fixed & 1 & harness \\
-REALM & 420 failed & context replacement & fixed & 2 & oracle \\
-\textbf{Ours} & \textbf{48 states} & \textbf{five arms} & \textbf{5 to 60} & \textbf{2 + human} & \textbf{harness} \\
+PROBE & recovery package & fixed & harness \\
+Wink & self-intervention & fixed & production \\
+PAGENT & type repairer & fixed & harness \\
+Dual-State & test vs.\ patch & fixed & harness \\
+REALM & context replacement & fixed & oracle \\
+\textbf{Ours} & \textbf{five arms} & \textbf{5 to 60} & \textbf{harness} \\
 \bottomrule
 \end{tabular}
 \caption{Positioning. Prior work changes the intervention or the category and
 holds the budget fixed. Our design changes five arms and the budget on the same
-state, with a no-treatment control and two models.}
+state, with a no-treatment control and two evaluation models plus human judgment.}
 \label{tab:positioning}
-\end{table*}
-
+\end{table}

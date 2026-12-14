@@ -86,7 +86,7 @@ plt.close(fig)
 steps = np.array([5, 10, 20, 40, 60])
 resolved = np.array([2, 10, 24, 40, 44])
 pct = resolved / 48 * 100
-fig, ax = plt.subplots(figsize=(3.4, 2.2))
+fig, ax = plt.subplots(figsize=(3.5, 2.5))
 ax.plot(steps, pct, marker="o", color="#2b8a3e", linewidth=1.8, markersize=5)
 for x, y, r in zip(steps, pct, resolved):
     ax.annotate(f"{r}/48", (x, y), textcoords="offset points", xytext=(0, 8),
@@ -94,8 +94,8 @@ for x, y, r in zip(steps, pct, resolved):
 ax.set_xticks(steps)
 ax.set_xlabel("Retry budget (max continuation steps)", fontsize=7)
 ax.set_ylabel("Resolved rate (%)", fontsize=7)
-ax.set_ylim(0, 92)
-ax.set_title("More budget, more recoveries (same 48 failures)", fontsize=8)
+ax.set_ylim(0, 100)
+ax.set_title("More budget, more recoveries (same 48 failures)", fontsize=8, pad=10)
 ax.tick_params(labelsize=7)
 ax.grid(axis="y", linestyle=":", linewidth=0.5, alpha=0.6)
 for s in ["top", "right"]:
