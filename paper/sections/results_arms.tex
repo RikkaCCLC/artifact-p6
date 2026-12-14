@@ -50,12 +50,13 @@ one.
 
 \subsection{What the arms reveal}
 
-The low-recovery arms behave differently, which matters for cost. Rollback produces
+Figure~\ref{fig:outcomes} shows the outcome composition for every arm. The
+low-recovery arms behave differently, which matters for cost. Rollback produces
 empty patches on 42/48 Flash runs and 41/48 GLM runs: after resetting to the base
 commit, the agent usually inspects the repository and stops without editing. The
 conditional resolve rate among the few non-empty rollback patches is 4/6 on Flash
-and 5/7 on GLM, That conditional rate reflects selection; the empty patch is the usual outcome of
-the arm. The empty patch is the usual outcome of that arm.
+and 5/7 on GLM. That conditional rate reflects selection; the empty patch is the
+usual outcome of the arm.
 
 Context rewrite produces non-empty patches in most runs (44/48 Flash, 45/48 GLM)
 and almost none pass the harness (1 and 3 resolved). The model edits, but the edits

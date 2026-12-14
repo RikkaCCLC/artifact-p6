@@ -71,6 +71,14 @@ failure recovery, coding agents, empirical software engineering, SWE-bench, tria
   \label{fig:arms}
 \end{figure}
 
+\begin{figure}[b]
+  \centering
+  \includegraphics[width=\columnwidth]{fig5_outcomes.pdf}
+  \caption{Outcome composition for each arm: resolved, unresolved, empty, and
+  error runs. Empty runs are arm failures.}
+  \label{fig:outcomes}
+\end{figure}
+
 \input{sections/triage}
 \input{tables/table_triage.tex}
 
@@ -85,6 +93,16 @@ failure recovery, coding agents, empirical software engineering, SWE-bench, tria
 
 \input{tables/table_policy.tex}
 \input{tables/table_calibration.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig4_cost.pdf}
+  \caption{Resolved states against cost units on Flash. The dotted path is retry
+  at 5, 10, 20, 40, and 60 steps. At 48 units, retry resolves 10, no-treatment
+  12, and tool-switch 14; all five arms cost 240 and resolve 19.}
+  \label{fig:cost}
+\end{figure}
+
 \input{sections/cost}
 
 \input{sections/scope_conclusion}
