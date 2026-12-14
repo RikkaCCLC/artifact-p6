@@ -9,7 +9,9 @@ provides a common scaffold with file viewing, search, edit commands, and a
 submission loop. Agentless~\cite{agentless} shows that a non-agentic pipeline can
 compete on SWE-bench; AutoCodeRover~\cite{autocoderover} and
 OpenHands~\cite{openhands} explore repository analysis and generalist agent
-platforms. The SWE-bench harness applies the dataset test patch and decides
+platforms. ReAct~\cite{react}, AgentBench~\cite{agentbench}, and
+WebArena~\cite{webarena} study reasoning-acting loops and agent evaluation
+environments. The SWE-bench harness applies the dataset test patch and decides
 resolved or unresolved. That harness decision is the outcome in this paper. A
 local pytest pass can differ from the harness because test selection, test-patch
 application, and regression checks differ, so the harness is the final label.
@@ -37,7 +39,10 @@ Self-correction methods such as Reflexion~\cite{reflexion},
 Self-Refine~\cite{selfrefine}, and Self-Debug~\cite{selfdebug} ask a model to
 revise after feedback. They act on generated code or reasoning traces; our
 interventions start from a harness-confirmed failure state and are evaluated by
-the same harness.
+the same harness. Sampling-based retry is related to
+self-consistency~\cite{selfconsistency}, which aggregates multiple reasoning
+samples; our budget experiment varies the number of continuation steps for one
+sample.
 
 Recovery is possible and it varies. The studies above vary one intervention at a
 time or report an aggregate or category-level rate, and they leave the remaining
