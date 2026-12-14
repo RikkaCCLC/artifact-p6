@@ -1,0 +1,18 @@
+\begin{table}[t]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Repository & $n$ & Flash any & GLM any & Flash retry & GLM retry \\
+\midrule
+astropy & 11 & 3 & 2 & 1 & 0 \\
+django & 23 & 10 & 7 & 8 & 3 \\
+matplotlib & 8 & 1 & 0 & 0 & 0 \\
+scikit-learn & 6 & 5 & 4 & 1 & 2 \\
+\bottomrule
+\end{tabular}
+\caption{Recovery by repository. ``Any'' counts a state when at least one of the
+five arms resolves it; ``retry'' counts only the retry arm.}
+\label{tab:repo}
+\end{table}

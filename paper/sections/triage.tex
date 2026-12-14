@@ -7,17 +7,21 @@ developer judgment. None supports a deployable triage rule.
 
 \subsection{Repository and trajectory features}
 
-Repository is a strong descriptive grouping in our data. scikit-learn failures are
-recoverable in 5 of 6 cases, matplotlib failures in 0 of 8, django in 8 of 23, and
-astropy in 2 of 11. The spread is larger than any trajectory feature we measured,
-and it fits the intuition that task family and repository conventions affect
-recoverability.
+Repository is a strong descriptive grouping in our data. Across the five arms,
+Flash recovers at least one state in 5 of 6 scikit-learn failures, 1 of 8
+matplotlib, 10 of 23 django, and 3 of 11 astropy; GLM gives 4/6, 0/8, 7/23, and
+2/11. Figure~\ref{fig:repo} shows the rates; Table~\ref{tab:repo} gives the
+counts, including retry for comparison. The spread is larger than any trajectory
+feature we measured, and it fits the intuition that task family and repository
+conventions affect recoverability.
 
 The grouping stays descriptive. The cells contain 6 to 23 states, the repositories
 differ in task difficulty and test structure, and the grouping is observed after
 the outcome. A rule such as ``prioritize scikit-learn'' would fit six cases and
 would not transfer to another benchmark. Repository is a confounder to control
-for; allocation needs a variable that can be changed before the run.
+for; allocation needs a variable that can be changed before the run. Failure
+taxonomies such as MAST~\cite{mast} name recurring modes, but a named mode still
+leaves the budget and arm choice open.
 
 Table~\ref{tab:triage} reports the trajectory features. History length,
 failed-patch size, number of files touched, FAIL\_TO\_PASS count, problem-statement
@@ -33,6 +37,10 @@ the latter is the stronger variable. A predictor built on the former measures th
 wrong state.
 
 \subsection{The human study}
+
+Human-AI decision studies document overreliance on model
+suggestions~\cite{bucinca}. Our questionnaire asks for an intervention rather
+than an accept/reject judgment.
 
 We asked 15 anonymous participants to judge 30 balanced cases: 15 states that at
 least one arm resolves and 15 that no arm resolves. Each participant saw the

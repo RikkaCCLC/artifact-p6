@@ -6,7 +6,10 @@ SWE-bench~\cite{swebench} and its Verified subset frame repository-level issue
 resolution as patch generation: an agent receives an issue and a repository
 snapshot, and hidden tests judge the produced patch. SWE-agent~\cite{sweagent}
 provides a common scaffold with file viewing, search, edit commands, and a
-submission loop. The SWE-bench harness applies the dataset test patch and decides
+submission loop. Agentless~\cite{agentless} shows that a non-agentic pipeline can
+compete on SWE-bench; AutoCodeRover~\cite{autocoderover} and
+OpenHands~\cite{openhands} explore repository analysis and generalist agent
+platforms. The SWE-bench harness applies the dataset test patch and decides
 resolved or unresolved. That harness decision is the outcome in this paper. A
 local pytest pass can differ from the harness because test selection, test-patch
 application, and regression checks differ, so the harness is the final label.
@@ -29,6 +32,12 @@ and patch-generation states (37.5\% vs 0\% across 99 instance-arm pairs).
 REALM~\cite{realm} finds that context replacement recovers fewer than 10\% of
 failed trajectories, with 58 to 74\% still failing, which points to a capability
 ceiling.
+
+Self-correction methods such as Reflexion~\cite{reflexion},
+Self-Refine~\cite{selfrefine}, and Self-Debug~\cite{selfdebug} ask a model to
+revise after feedback. They act on generated code or reasoning traces; our
+interventions start from a harness-confirmed failure state and are evaluated by
+the same harness.
 
 Recovery is possible and it varies. The studies above vary one intervention at a
 time or report an aggregate or category-level rate, and they leave the remaining

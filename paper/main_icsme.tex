@@ -66,12 +66,21 @@ failure recovery, coding agents, empirical software engineering, SWE-bench, tria
   \centering
   \includegraphics[width=\columnwidth]{fig1_arm_matrix.pdf}
   \caption{Six failure states across the five Flash arms. R/U/E denote
-  resolved/unresolved/empty.}
+  resolved/unresolved/empty; Tool denotes tool-switch.}
   \label{fig:arms}
 \end{figure}
 
 \input{sections/triage}
 \input{tables/table_triage.tex}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig3_repo.pdf}
+  \caption{Recovery by repository. Bars show states recovered by at least one
+  arm; labels give resolved/total.}
+  \label{fig:repo}
+\end{figure}
+\input{tables/table_repo.tex}
 
 \input{tables/table_policy.tex}
 \input{tables/table_calibration.tex}
